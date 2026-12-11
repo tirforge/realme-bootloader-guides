@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Realme GT Neo 3 — Unlock Bootloader</title>
+  <title>Bootloader Unlock Guides — How To Unlock Any Phone</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
@@ -39,1397 +39,249 @@
       font-size: 16px;
       -webkit-font-smoothing: antialiased;
     }
-
-    /* Background effects */
-    body::before {
-      content: '';
-      position: fixed;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
-      background: radial-gradient(ellipse at 20% 50%, rgba(56,189,248,0.03) 0%, transparent 50%),
-                  radial-gradient(ellipse at 80% 20%, rgba(167,139,250,0.02) 0%, transparent 50%);
-      pointer-events: none;
-      z-index: 0;
+    .container { max-width: 920px; margin: 0 auto; padding: 0 20px 80px; }
+    header.hero { text-align: center; padding: 72px 20px 40px; }
+    .badge {
+      display: inline-block; padding: 6px 16px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; margin-bottom: 22px;
     }
-
-    .container {
-      position: relative;
-      z-index: 1;
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 0 32px;
+    h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 800; line-height: 1.15; margin-bottom: 16px; }
+    h1 .grad {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-
-    /* Header */
-    header {
-      text-align: center;
-      padding: 60px 0 40px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      margin-bottom: 48px;
+    .subtitle { color: var(--text-secondary); font-size: 1.08rem; max-width: 640px; margin: 0 auto; }
+    h2 { font-size: 1.45rem; font-weight: 700; margin: 48px 0 16px; display: flex; align-items: center; gap: 10px; }
+    h2 .icon { font-size: 1.2rem; }
+    h3 { font-size: 1.05rem; font-weight: 700; margin: 24px 0 8px; }
+    p { color: var(--text-secondary); margin-bottom: 12px; }
+    p strong, li strong { color: var(--text); }
+    ul, ol { color: var(--text-secondary); margin: 8px 0 16px 22px; }
+    li { margin-bottom: 7px; }
+    code {
+      background: rgba(56, 189, 248, 0.12); color: var(--accent);
+      padding: 2px 7px; border-radius: 6px; font-size: 0.9em;
     }
-    header .badge-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-    header .badge-row span {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 14px;
-      border-radius: 100px;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.12);
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-    header h1 {
-      font-size: 3rem;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      background: linear-gradient(135deg, #f1f5f9 0%, #38bdf8 50%, #a78bfa 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 12px;
-      line-height: 1.15;
-    }
-    header .subtitle {
-      font-size: 1.1rem;
-      color: var(--text-secondary);
-      font-weight: 400;
-    }
-    header .dl-group {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 28px;
-    }
-    .dl-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 14px 32px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      text-decoration: none;
-      transition: var(--transition);
-      border: none;
-      cursor: pointer;
-    }
-    .dl-btn.primary {
-      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
-      color: #fff;
-      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
-    }
-    .dl-btn.primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.4);
-    }
-    .dl-btn.secondary {
-      background: rgba(255,255,255,0.06);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,0.1);
-    }
-    .dl-btn.secondary:hover {
-      background: rgba(255,255,255,0.1);
-      transform: translateY(-2px);
-    }
-
-    /* Progress indicator */
-    .progress-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0;
-      margin-bottom: 48px;
-      padding: 0 4px;
-    }
-    .progress-step {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      flex: 1;
-      position: relative;
-    }
-    .progress-step::after {
-      content: '';
-      position: absolute;
-      top: 18px;
-      left: calc(50% + 22px);
-      right: calc(-50% + 22px);
-      height: 2px;
-      background: rgba(255,255,255,0.06);
-    }
-    .progress-step:last-child::after { display: none; }
-    .progress-step .circle {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.85rem;
-      font-weight: 700;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.08);
-      color: var(--text-muted);
-      position: relative;
-      z-index: 1;
-      transition: var(--transition);
-    }
-    .progress-step.active .circle {
-      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
-      border-color: transparent;
-      color: #fff;
-      box-shadow: 0 0 20px rgba(56,189,248,0.3);
-    }
-    .progress-step .label {
-      font-size: 0.7rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      text-align: center;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .progress-step.active .label { color: var(--accent); }
-
-    /* Cards */
     .card {
-      background: var(--card-bg);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 32px 36px;
-      margin-bottom: 28px;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 24px; margin-bottom: 16px;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .card:hover { border-color: var(--card-hover); }
+    .warn-red { background: var(--red-bg); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px; }
+    .warn-red p { color: #fecaca; margin: 0; }
+    .note-yellow { background: var(--yellow-bg); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px; }
+    .note-yellow p { color: #fde68a; margin: 0; }
+    .note-green { background: var(--green-bg); border: 1px solid rgba(74, 222, 128, 0.3); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 16px; }
+    .note-green p { color: #bbf7d0; margin: 0; }
+    .warn-red p strong, .note-yellow p strong, .note-green p strong { color: #fff; }
+    .steps { list-style: none; margin-left: 0; counter-reset: step; }
+    .steps li {
+      counter-increment: step; position: relative;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 18px 22px 18px 64px; margin-bottom: 12px;
+    }
+    .steps li::before {
+      content: counter(step); position: absolute; left: 18px; top: 18px;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent); font-weight: 700; font-size: 0.95rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .steps li strong { display: block; margin-bottom: 4px; }
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    a.guide-card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 26px;
       transition: border-color var(--transition), transform var(--transition);
     }
-    .card:hover {
-      border-color: rgba(56, 189, 248, 0.16);
+    a.guide-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .guide-card .phone { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+    .guide-card p { margin: 0; font-size: 0.94rem; }
+    .guide-card .go { color: var(--accent); font-weight: 700; font-size: 0.9rem; margin-top: 14px; display: block; }
+    .guide-card.soon { opacity: 0.55; pointer-events: none; }
+    .guide-card.soon .go { color: var(--text-muted); }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--card-border); vertical-align: top; }
+    th { color: var(--text); font-weight: 700; }
+    td { color: var(--text-secondary); }
+    td strong { color: var(--text); }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 6px; justify-content: center; }
+    .toc a {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.88rem; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--card-border);
+      background: var(--surface); transition: var(--transition);
     }
-
-    .step-card {
-      background: var(--card-bg);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 32px 36px;
-      margin-bottom: 28px;
-      transition: border-color var(--transition);
-    }
-    .step-card:hover {
-      border-color: rgba(56, 189, 248, 0.16);
-    }
-    .step-card .step-header {
-      display: flex;
-      align-items: flex-start;
-      gap: 18px;
-      margin-bottom: 20px;
-    }
-    .step-card .step-number {
-      flex-shrink: 0;
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
-      color: #fff;
-    }
-    .step-card .step-title {
-      font-size: 1.3rem;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-    .step-card .step-subtitle {
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-    }
-
-    .step-card h3 {
-      font-size: 1rem;
-      font-weight: 600;
-      margin: 18px 0 8px;
-      color: var(--accent);
-    }
-    .step-card p {
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-    .step-card ol, .step-card ul {
-      padding-left: 22px;
-      margin: 10px 0;
-    }
-    .step-card li {
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      line-height: 1.6;
-    }
-    .step-card li strong { color: var(--text); }
-
-    /* Code blocks */
-    .code-block {
-      position: relative;
-      background: rgba(0,0,0,0.4);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: var(--radius-sm);
-      margin: 12px 0;
-      overflow: hidden;
-    }
-    .code-block .code-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 14px;
-      background: rgba(0,0,0,0.2);
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-    }
-    .code-block .code-header span {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 500;
-    }
-    .copy-btn {
-      background: rgba(255,255,255,0.06);
-      border: none;
-      color: var(--text-muted);
-      padding: 4px 12px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: var(--transition);
-      font-family: inherit;
-    }
-    .copy-btn:hover {
-      background: rgba(255,255,255,0.1);
-      color: var(--text);
-    }
-    .copy-btn.copied {
-      background: var(--green-bg);
-      color: var(--green);
-    }
-    .code-block pre {
-      padding: 16px 20px;
-      overflow-x: auto;
-      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
-      line-height: 1.65;
-      color: #e2e8f0;
-      margin: 0;
-    }
-    .code-block pre .ok { color: var(--green); }
-    .code-block pre .err { color: var(--red); }
-    .code-block pre .hl { color: var(--yellow); }
-    .code-block pre .dim { color: var(--text-muted); }
-
-    .warn-box {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      padding: 16px 20px;
-      border-radius: var(--radius-sm);
-      margin: 14px 0;
-    }
-    .warn-box.danger {
-      background: var(--red-bg);
-      border-left: 4px solid var(--red);
-    }
-    .warn-box.info {
-      background: rgba(56, 189, 248, 0.06);
-      border-left: 4px solid var(--accent);
-    }
-    .warn-box.success {
-      background: var(--green-bg);
-      border-left: 4px solid var(--green);
-    }
-    .warn-box.warning {
-      background: var(--yellow-bg);
-      border-left: 4px solid var(--yellow);
-    }
-    .warn-box .icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
-    .warn-box .content { flex: 1; }
-    .warn-box .content p { font-size: 0.9rem; margin: 0; }
-    .warn-box.danger .content p { color: var(--red); }
-    .warn-box.info .content p { color: var(--accent); }
-    .warn-box.success .content p { color: var(--green); }
-    .warn-box.warning .content p { color: var(--yellow); }
-    .warn-box .content strong { color: inherit; }
-
-    .tag {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-    .tag.green { background: var(--green-bg); color: var(--green); }
-    .tag.red { background: var(--red-bg); color: var(--red); }
-    .tag.yellow { background: var(--yellow-bg); color: var(--yellow); }
-    .tag.blue { background: rgba(56, 189, 248, 0.12); color: var(--accent); }
-    .tag.purple { background: rgba(167, 139, 250, 0.12); color: #a78bfa; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-    }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 24px;
-    }
-    @media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 700px) { .grid-3 { grid-template-columns: 1fr; } }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
-      gap: 20px;
-    }
-    @media (max-width: 1100px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
-
-    .full-width { grid-column: 1 / -1; }
-
-    /* Slot display */
-    .slot-display {
-      display: flex;
-      gap: 24px;
-      margin: 16px 0;
-      flex-wrap: wrap;
-    }
-    .slot-card {
-      flex: 1;
-      min-width: 200px;
-      padding: 24px;
-      border-radius: var(--radius-sm);
-      text-align: center;
-      border: 2px solid;
-    }
-    .slot-card.pass {
-      border-color: rgba(74, 222, 128, 0.3);
-      background: rgba(74, 222, 128, 0.04);
-    }
-    .slot-card.fail {
-      border-color: rgba(248, 113, 113, 0.3);
-      background: rgba(248, 113, 113, 0.04);
-    }
-    .slot-card .s-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .slot-card .s-value {
-      font-size: 2rem;
-      font-weight: 900;
-      margin-top: 6px;
-    }
-    .slot-card.pass .s-value { color: var(--green); }
-    .slot-card.fail .s-value { color: var(--red); }
-    .slot-card .s-desc {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    /* Tables */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-      margin: 12px 0;
-    }
-    table thead th {
-      padding: 10px 14px;
-      text-align: left;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    table tbody td {
-      padding: 10px 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-      color: var(--text-secondary);
-    }
-    table tbody tr:hover td {
-      background: rgba(255,255,255,0.02);
-    }
-    table a { color: var(--accent); text-decoration: none; font-weight: 500; }
-    table a:hover { text-decoration: underline; }
-
-    /* Troubleshooting */
-    .trouble-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-    @media (max-width: 800px) { .trouble-grid { grid-template-columns: 1fr; } }
-    .trouble-item {
-      background: rgba(0,0,0,0.15);
-      border-radius: var(--radius-sm);
-      padding: 20px 24px;
-      border: 1px solid rgba(255,255,255,0.04);
-    }
-    .trouble-item h3 {
-      font-size: 0.95rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--text);
-    }
-    .trouble-item .cause {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-    .trouble-item ul { padding-left: 18px; list-style: none; }
-    .trouble-item ul li {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      margin-bottom: 3px;
-      position: relative;
-      padding-left: 4px;
-    }
-
-    /* Expected outcome box */
-    .outcome {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      padding: 14px 18px;
-      border-radius: var(--radius-sm);
-      background: rgba(56, 189, 248, 0.04);
-      border: 1px solid rgba(56, 189, 248, 0.08);
-      margin: 12px 0;
-    }
-    .outcome .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
-    .outcome .content p {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      margin: 0;
-    }
-    .outcome .content strong { color: var(--accent); }
-
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-      margin: 24px 0;
-    }
-
-    h2.section-title {
-      font-size: 1.4rem;
-      font-weight: 800;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    h2.section-title .icon { font-size: 1.3rem; }
-
-    @media (max-width: 768px) {
-      .container { padding: 0 16px; }
-      header h1 { font-size: 2rem; }
-      .card, .step-card { padding: 20px; }
-      .progress-bar { overflow-x: auto; gap: 4px; }
-      .progress-step .label { font-size: 0.6rem; }
+    .toc a:hover { color: var(--accent); border-color: var(--accent); }
+    footer { text-align: center; color: var(--text-muted); font-size: 0.87rem; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+    @media (max-width: 640px) {
+      header.hero { padding: 48px 16px 28px; }
+      .steps li { padding-left: 58px; }
     }
   </style>
 </head>
 <body>
-
-  <div class="container">
-
-  <!-- ==================== NAV ==================== -->
-  <div style="text-align:center;padding-top:32px;margin-bottom:16px;">
-    <strong style="color:var(--text-secondary);font-size:0.9rem;">Realme GT Neo 3 Guide</strong>
-    <span style="color:var(--text-muted);margin:0 10px;">|</span>
-    <a href="realme-c71.html" style="color:var(--accent);text-decoration:none;font-weight:500;font-size:0.9rem;">Realme C71 Guide →</a>
-  </div>
-
-  <!-- ==================== HEADER ==================== -->
-  <header>
-    <div class="badge-row">
-      <span>📱 Realme GT Neo 3 80W</span>
-      <span>🔖 RMX3561</span>
-      <span>🔹 Indian / Global</span>
-      <span>💠 Dimensity 8100</span>
-      <span>🅰️ Codename: lisaa</span>
-    </div>
-    <h1>Bootloader Unlock Guide</h1>
-    <p class="subtitle">ENG Preloader Exploit &middot; Windows &middot; Free &middot; No DeepTest Required</p>
-    <div class="dl-group">
-      <a class="dl-btn primary" href="https://drive.usercontent.google.com/download?id=1EP65YrCYOGmExwM6Aut9JHEviEcWU5aZ" target="_blank">⬇ Download Unlock Tool (ZIP)</a>
-      <a class="dl-btn secondary" href="https://dl.google.com/android/repository/platform-tools-latest-windows.zip" target="_blank">⬇ Platform-Tools (ADB + Fastboot)</a>
-    </div>
+  <header class="hero">
+    <div class="badge">Phone Modding · Step by Step</div>
+    <h1>Bootloader Unlock <span class="grad">Guides</span></h1>
+    <p class="subtitle">How to unlock the bootloader on Android phones — the universal process explained once, then per-phone guides for the exact steps that differ on your model.</p>
+    <nav class="toc">
+      <a href="#start">Before You Start</a>
+      <a href="#how">How To Do It</a>
+      <a href="#guides">Phone Guides</a>
+      <a href="#brands">Brand Notes</a>
+      <a href="#notes">Notes For All Phones</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+    </nav>
   </header>
 
-  <!-- ==================== PROGRESS ==================== -->
-  <div class="progress-bar">
-    <div class="progress-step active"><div class="circle">1</div><div class="label">Prepare</div></div>
-    <div class="progress-step"><div class="circle">2</div><div class="label">Slot Check</div></div>
-    <div class="progress-step"><div class="circle">3</div><div class="label">Drivers</div></div>
-    <div class="progress-step"><div class="circle">4</div><div class="label">Backup</div></div>
-    <div class="progress-step"><div class="circle">5</div><div class="label">Flash ENG</div></div>
-    <div class="progress-step"><div class="circle">6</div><div class="label">Format</div></div>
-    <div class="progress-step"><div class="circle">7</div><div class="label">OEM Unlock</div></div>
-    <div class="progress-step"><div class="circle">8</div><div class="label">Unlock</div></div>
-    <div class="progress-step"><div class="circle">9</div><div class="label">Verify</div></div>
-  </div>
+  <main class="container">
+    <div class="warn-red">
+      <p><strong>⚠️ Read this first.</strong> Unlocking a bootloader usually <strong>wipes the phone completely</strong>, may void the warranty, and can brick the device if commands for a different model or firmware are used. Back up everything, use instructions written for your <strong>exact model + build number</strong>, and never mix files between variants.</p>
+    </div>
 
-  <!-- ==================== WARNINGS ROW ==================== -->
-  <div class="grid-2">
+    <h2><span class="icon">🧭</span> What Is a Bootloader Unlock?</h2>
+    <p>Every Android phone ships with a <strong>locked bootloader</strong>: a small program that only allows the manufacturer's signed software to boot. Unlocking it removes that restriction, which is the required first step before custom ROMs, GSIs, permanent root (Magisk), custom recovery (TWRP and similar), or modified firmware.</p>
+    <p>Unlocking itself does not install anything new — the phone still runs its stock system afterwards. It changes the phone's security state permanently until (sometimes) relocked, and most brands detect it forever, even after relocking.</p>
+
+    <h2 id="start"><span class="icon">📋</span> Before You Start — Checklist For Every Phone</h2>
     <div class="card">
-      <h2 class="section-title"><span class="icon">⚠️</span> Critical — Read Before Starting</h2>
-      <div class="warn-box danger">
-        <span class="icon">🔴</span>
-        <div class="content"><p><strong>DeepTest servers are permanently blocked</strong> by Realme. The official method does NOT work. This unofficial exploit is your only option.</p></div>
-      </div>
-      <div class="warn-box danger">
-        <span class="icon">🚫</span>
-        <div class="content"><p><strong>NEVER flash <code>preloader_raw.img</code></strong> from any ROM ZIP. This instantly hardbricks the phone and requires Oplus Auth Tool (service center level) to fix.</p></div>
-      </div>
-      <div class="warn-box danger">
-        <span class="icon">🚫</span>
-        <div class="content"><p><strong>NEVER relock the bootloader</strong> unless you are on completely stock China firmware. Relocking on global firmware = brick.</p></div>
+      <ul>
+        <li><strong>Back up everything.</strong> Unlocking triggers a factory reset on almost every phone. Photos, chats, authenticator codes, files — copy them off the device first. Cloud backup alone is not enough for app data and 2FA.</li>
+        <li><strong>Know your exact model and build.</strong> <code>Settings → About phone</code>: model number (e.g. RMX5531, not just "Realme GT"), Android version, and build/fingerprint. Guides and firmware are build-specific.</li>
+        <li><strong>Charge above 80%</strong> and use a short, known-good USB data cable — not a charge-only cable. A dead battery mid-flash is the classic brick.</li>
+        <li><strong>Prepare a PC.</strong> Install official USB drivers for your brand and Google's <strong>Platform-Tools</strong> (adb/fastboot). Test them before unlocking: <code>adb devices</code> should list your phone.</li>
+        <li><strong>Download stock firmware/recovery for your exact build</strong> before you start, and keep it somewhere safe. If anything goes wrong, stock images are how you recover.</li>
+        <li><strong>Remove screen lock / accounts you can't sign back into.</strong> After the reset you will sign in again — make sure you know your Google/brand account passwords and have 2FA available.</li>
+        <li><strong>Take an IMEI/baseband note.</strong> Write down IMEI 1/2 (<code>*#06#</code>) somewhere off-phone. Restoring baseband/IMEI data is impossible without the originals on some MediaTek devices.</li>
+        <li><strong>SIM card:</strong> remove it during flashing on fragile devices if your guide says so; at minimum, make sure mobile signal works before and after.</li>
+      </ul>
+    </div>
+
+    <h2 id="how"><span class="icon">🚀</span> How To Do It — The Universal Process</h2>
+    <p>Every brand differs in details, but the overall shape is always the same:</p>
+    <ol class="steps">
+      <li><strong>Identify your exact variant</strong> Model, chipset (MediaTek vs Snapdragon behaves very differently), region, and current build number. Open only the guide written for that combination.</li>
+      <li><strong>Enable developer options</strong> Tap the build number 7 times in About phone, then enable <strong>OEM unlocking</strong> (and USB debugging) in Developer options. Some brands require an extra step first — an in-app application (Realme/Oppo "in-depth test"), an account binding + waiting period (Xiaomi Mi Unlock), or a KG/FRP state check (Samsung).</li>
+      <li><strong>Back up, then reboot to bootloader/fastboot mode</strong> Either the button combination for your model, or from a PC: <code>adb reboot bootloader</code>.</li>
+      <li><strong>Verify the connection</strong> On the PC run <code>fastboot devices</code>. Your phone must appear with a serial number. If it doesn't, fix drivers/cable/USB port now — never flash blind.</li>
+      <li><strong>Run your brand's unlock command or tool</strong> Common forms: <code>fastboot flashing unlock</code>, <code>fastboot oem unlock</code>, or an official PC unlock tool (Xiaomi) / on-device confirmation flow. Type exactly what your per-phone guide says — interchangeable guesses brick phones.</li>
+      <li><strong>Confirm on the phone and wait for the wipe</strong> Use the volume keys to select unlock/yes. The phone factory-resets and the first boot takes several minutes. This is normal.</li>
+      <li><strong>Set up and verify</strong> Boot fully, check mobile signal, Wi-Fi, IMEI (<code>*#06#</code>), and that the baseband is present. Only then consider the next steps (custom recovery, Magisk, ROMs) — each is its own guide and its own risk.</li>
+      <li><strong>Keep your recovery kit</strong> Save the stock firmware, stock boot/init_boot images, and your notes (model, build, slot) in a folder on your PC. Think before relocking: relocking with anything non-stock installed is a hard-brick on many phones.</li>
+    </ol>
+
+    <div class="note-yellow">
+      <p><strong>ℹ️ Unlock ≠ root.</strong> After unlocking, the phone is simply allowed to run unsigned software — nothing changes on screen by itself. Root (Magisk), custom recovery, and custom ROMs are separate steps done afterwards, each with its own warnings.</p>
+    </div>
+
+    <h2 id="guides"><span class="icon">📱</span> Choose Your Phone Guide</h2>
+    <div class="guide-grid">
+      <a class="guide-card" href="gt-neo-3.html">
+        <div class="phone">Realme GT Neo 3</div>
+        <p>Full unlock guide: how the exploit works, requirements, active-slot check, post-unlock steps, stock OTAs, custom ROMs, IMEI/NV restore, troubleshooting.</p>
+        <span class="go">Open the guide →</span>
+      </a>
+      <div class="guide-card soon">
+        <div class="phone">More phones</div>
+        <p>New per-model guides will be added here as they are written. Until then, use the universal process and brand notes below, and always cross-check your exact build.</p>
+        <span class="go">Coming soon</span>
       </div>
     </div>
+
+    <h2 id="brands"><span class="icon">🏷️</span> Brand Notes — What Differs By Manufacturer</h2>
+    <table>
+      <tr><th>Brand</th><th>What to know before unlocking</th></tr>
+      <tr><td><strong>Realme / Oppo / OnePlus</strong></td><td>Many models need the in-app <em>Deep Testing / in-depth test</em> application approved first. MediaTek models have extra risks around NVRAM/IMEI — back up persist data where your guide explains how. Official relock = fastboot flash lock on fully stock firmware only.</td></tr>
+      <tr><td><strong>Xiaomi / Redmi / POCO</strong></td><td>Official Mi Unlock requires binding the device to a Mi account and usually a waiting period (often ~7 days, sometimes longer). The toggle lives in Developer options → Mi Unlock status. Never interrupt the PC tool mid-unlock.</td></tr>
+      <tr><td><strong>Samsung</strong></td><td>Check the KG/FRP state in Download mode before anything — KG-locked devices cannot be modified until the state clears. Exynose/regional variants differ wildly; unlock method and Knox status (which stays tripped forever) depend on the exact model.</td></tr>
+      <tr><td><strong>Google Pixel</strong></td><td>The straightforward reference path: enable OEM unlocking, then <code>fastboot flashing unlock</code>. Factory images from Google are the recovery kit — keep the exact build you came from.</td></tr>
+      <tr><td><strong>Motorola</strong></td><td>Official unlock-code flow: read the device ID via fastboot, get a code from Motorola's site, then <code>fastboot oem unlock &lt;code&gt;</code>. Some carrier variants are never unlockable.</td></tr>
+      <tr><td><strong>Nothing / ASUS / Sony</strong></td><td>Fastboot unlock commands similar to Pixel/OnePlus pattern, but per-model guides still rule — Nothing and ASUS firmware behaviour around slots and AVB differs by generation.</td></tr>
+    </table>
+    <p>Brand table is orientation only. It never replaces the guide for your exact model and build.</p>
+
+    <h2 id="notes"><span class="icon">📝</span> Notes For All Phones</h2>
+
+    <h3>Data, warranty &amp; security</h3>
     <div class="card">
-      <h2 class="section-title"><span class="icon">ℹ️</span> Important Notes</h2>
-      <div class="warn-box warning">
-        <span class="icon">🗑️</span>
-        <div class="content"><p><strong>Unlocking wipes ALL data.</strong> Back up your photos, files, and app data before starting.</p></div>
-      </div>
-      <div class="warn-box info">
-        <span class="icon">📱</span>
-        <div class="content"><p><strong>No TWRP or custom recovery</strong> exists for this device. All custom ROM flashing is done via fastboot.</p></div>
-      </div>
-      <div class="warn-box info">
-        <span class="icon">💡</span>
-        <div class="content"><p>This process only works on <strong>Realme UI 5 (Android 14)</strong> and requires active slot to be <strong>Slot A</strong>.</p></div>
-      </div>
+      <ul>
+        <li><strong>The wipe is guaranteed.</strong> Plan for a full factory reset at unlock time — internal storage included. The phone you set up afterwards is a new phone.</li>
+        <li><strong>Warranty:</strong> policies vary by country and brand, but assume unlocking is detected and may void software-related coverage. Hardware defects are often still covered — check local rules.</li>
+        <li><strong>Knox / TrustZone fuses (Samsung Exynos, some others):</strong> certain counters trip permanently the moment you flash unsigned software. There is no undo.</li>
+        <li><strong>Widevine DRM:</strong> some phones drop from L1 to L3 after unlocking — HD/4K in Netflix/Disney+/Prime may disappear even after relocking on some models.</li>
+        <li><strong>Banking &amp; payments:</strong> unlocked/rooted phones fail Play Integrity checks; banking apps and Google Pay/Wallet commonly refuse to run. Plan around this before unlocking a daily-driver phone.</li>
+      </ul>
     </div>
-  </div>
 
-  <!-- ==================== HOW IT WORKS ==================== -->
-  <div class="card">
-    <h2 class="section-title"><span class="icon">⚙️</span> How the Exploit Works</h2>
-    <p style="font-size:0.95rem;color:var(--text-secondary);margin-bottom:16px;">Realme blocks <code>fastboot flashing unlock</code> on the GT Neo 3. The Engineering Preloader exploit bypasses the lock at a hardware level:</p>
-    <div class="grid-4">
-      <div style="background:rgba(56,189,248,0.04);border:1px solid rgba(56,189,248,0.08);border-radius:var(--radius-sm);padding:20px;text-align:center;">
-        <div style="font-size:1.8rem;margin-bottom:6px;">🔌</div>
-        <div style="font-weight:600;font-size:0.9rem;">1. Preloader Mode</div>
-        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Phone enters low-level MediaTek boot mode</div>
-      </div>
-      <div style="background:rgba(56,189,248,0.04);border:1px solid rgba(56,189,248,0.08);border-radius:var(--radius-sm);padding:20px;text-align:center;">
-        <div style="font-size:1.8rem;margin-bottom:6px;">💾</div>
-        <div style="font-weight:600;font-size:0.9rem;">2. ENG Preloader</div>
-        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Modified engineering preloader removes locks</div>
-      </div>
-      <div style="background:rgba(56,189,248,0.04);border:1px solid rgba(56,189,248,0.08);border-radius:var(--radius-sm);padding:20px;text-align:center;">
-        <div style="font-size:1.8rem;margin-bottom:6px;">🔓</div>
-        <div style="font-weight:600;font-size:0.9rem;">3. Fastboot Access</div>
-        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Bootloader unlock becomes available in fastboot</div>
-      </div>
-      <div style="background:rgba(56,189,248,0.04);border:1px solid rgba(56,189,248,0.08);border-radius:var(--radius-sm);padding:20px;text-align:center;">
-        <div style="font-size:1.8rem;margin-bottom:6px;">✅</div>
-        <div style="font-weight:600;font-size:0.9rem;">4. Unlock Command</div>
-        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;"><code>fastboot flashing unlock</code> works normally</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== PREREQUISITES + SLOT CHECK ==================== -->
-  <div class="grid-2">
+    <h3>Battery, cable &amp; PC basics</h3>
     <div class="card">
-      <h2 class="section-title"><span class="icon">📋</span> What You Need</h2>
-      <div class="grid-2" style="gap:10px;">
-        <div style="background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);padding:14px 16px;font-size:0.9rem;">
-          <strong>🖥️ Windows PC</strong><br/><span style="color:var(--text-muted);font-size:0.85rem;">Windows 10 or 11</span>
-        </div>
-        <div style="background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);padding:14px 16px;font-size:0.9rem;">
-          <strong>🔌 USB Cable</strong><br/><span style="color:var(--text-muted);font-size:0.85rem;">Original or sync/data cable</span>
-        </div>
-        <div style="background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);padding:14px 16px;font-size:0.9rem;">
-          <strong>🔋 Battery</strong><br/><span style="color:var(--text-muted);font-size:0.85rem;">Charge to 60% or more</span>
-        </div>
-        <div style="background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);padding:14px 16px;font-size:0.9rem;">
-          <strong>👑 Admin Access</strong><br/><span style="color:var(--text-muted);font-size:0.85rem;">PC admin rights for drivers</span>
-        </div>
-        <div style="background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);padding:14px 16px;font-size:0.9rem;">
-          <strong>⏱️ 20 Minutes</strong><br/><span style="color:var(--text-muted);font-size:0.85rem;">Uninterrupted time</span>
-        </div>
-        <div style="background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);padding:14px 16px;font-size:0.9rem;">
-          <strong>📦 DevCheck App</strong><br/><span style="color:var(--text-muted);font-size:0.85rem;">To verify active slot</span>
-        </div>
-      </div>
+      <ul>
+        <li>Charge to <strong>80%+</strong>, keep the phone cool, and do not start a flash on a phone that shuts down at low battery.</li>
+        <li>Use a <strong>data cable</strong> you trust, plugged directly into the PC (avoid cheap hubs). If <code>fastboot devices</code> shows nothing, change cable/port before blaming commands.</li>
+        <li>On Windows, install the <strong>brand's official USB drivers</strong>; a phone that enumerates as "unknown device" will never talk fastboot properly.</li>
+        <li>Close PC sleep/screensaver interference: disable USB selective suspend issues by using a rear motherboard port on desktops.</li>
+      </ul>
     </div>
+
+    <h3>Software, slots &amp; updates</h3>
     <div class="card">
-      <h2 class="section-title"><span class="icon">📱</span> Check Active Slot</h2>
-      <p style="font-size:0.9rem;color:var(--text-secondary);">Install <strong><a href="https://play.google.com/store/apps/details?id=flar2.devcheck" style="color:var(--accent)">DevCheck</a></strong> from Play Store → Open → <strong>System</strong> → <strong>Active Slot</strong></p>
-      <div class="slot-display">
-        <div class="slot-card pass">
-          <div class="s-label">You need</div>
-          <div class="s-value">SLOT A</div>
-          <div class="s-desc">✅ Safe to proceed</div>
-        </div>
-        <div class="slot-card fail">
-          <div class="s-label">Stop if you see</div>
-          <div class="s-value">SLOT B</div>
-          <div class="s-desc">⛔ Do NOT proceed</div>
-        </div>
-      </div>
-      <div class="warn-box danger">
-        <span class="icon">⛔</span>
-        <div class="content"><p><strong>On Slot B? Do NOT proceed with unlock.</strong> Running the exploit on Slot B can hardbrick your device. You must switch to Slot A first.</p></div>
-      </div>
-      <div style="margin-top:16px;padding:20px;background:rgba(56,189,248,0.03);border:1px solid rgba(56,189,248,0.08);border-radius:var(--radius-sm);">
-        <h3 style="font-size:1rem;font-weight:700;color:var(--accent);margin-bottom:10px;">How to Switch from Slot B → Slot A</h3>
-        <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:10px;">Local install the same firmware OTA to flip the active slot:</p>
-        <div class="code-block" style="margin:10px 0;">
-          <div class="code-header"><span>📥 OTA for RMX3561_14.0.0.932(EX01) IN</span></div>
-          <pre style="font-size:0.75rem;">https://gauss-opexcostmanual-eu.allawnofs.com/remove-08a77f8628e6aa653cb262be7656d279/component-ota/25/03/25/d0d6022e9eeb44c7b5b91bc343f93fa0.zip</pre>
-        </div>
-        <ol style="font-size:0.9rem;padding-left:18px;margin:0;display:flex;flex-direction:column;gap:8px;">
-          <li><strong>Download the OTA</strong> using <strong>1DM</strong> app (Play Store) — it bypasses Realme's 403 errors. Copy the link above into 1DM.</li>
-          <li>Go to <strong>Settings → About Phone → Realme UI version</strong></li>
-          <li>Tap the <strong>Realme UI logo</strong> at the top (the colorful icon) 5–6 times until you see a toast message</li>
-          <li>Tap the <strong>3-dot menu</strong> (top-right) → <strong>Local Install</strong></li>
-          <li>Browse and select the downloaded OTA .zip file</li>
-          <li>The update will apply to the <strong>inactive slot</strong> (Slot A), switching it to active</li>
-          <li>After reboot, open <strong>DevCheck</strong> → System → verify <strong>Active Slot = A</strong></li>
-        </ol>
-        <div class="warn-box info" style="margin-top:10px;">
-          <span class="icon">💡</span>
-          <div class="content"><p><strong>No data loss.</strong> Local install of the same firmware version is safe — your apps and data remain intact.</p></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== STEP 1 ==================== -->
-  <div class="step-card" id="step1">
-    <div class="step-header">
-      <div class="step-number">1</div>
-      <div>
-        <div class="step-title">Disable Windows Defender</div>
-        <div class="step-subtitle">Required — unsigned drivers won't install otherwise</div>
-      </div>
-    </div>
-    <div class="warn-box danger">
-      <span class="icon">🔴</span>
-      <div class="content"><p><strong>This is mandatory.</strong> If you skip this, you'll get "Waiting for device" errors and the unlock will fail.</p></div>
-    </div>
-    <ol>
-      <li>Open <strong>Windows Security</strong> → <strong>Virus &amp; threat protection</strong></li>
-      <li>Click <strong>Manage settings</strong> under "Virus &amp; threat protection settings"</li>
-      <li>Toggle <strong>Real-time protection</strong> → <span class="tag red">OFF</span></li>
-      <li>Search for <strong>Core Isolation</strong> → <strong>Memory Integrity</strong> → Toggle <span class="tag red">OFF</span></li>
-      <li><strong>Restart your PC</strong> — important, drivers won't load without reboot</li>
-    </ol>
-    <div class="outcome">
-      <span class="icon">✅</span>
-      <div class="content"><p><strong>Expected:</strong> After reboot, Windows will show a shield with a red X in the system tray — this means Defender is disabled. You can re-enable it after the unlock is complete.</p></div>
-    </div>
-  </div>
-
-  <!-- ==================== STEP 2 ==================== -->
-  <div class="step-card" id="step2">
-    <div class="step-header">
-      <div class="step-number">2</div>
-      <div>
-        <div class="step-title">Extract the Tools</div>
-        <div class="step-subtitle">Set up the unlock toolkit on your PC</div>
-      </div>
-    </div>
-    <ol>
-      <li>Create a folder: <code>C:\gtneo3-unlock</code></li>
-      <li>Extract the <strong>Unlock Tool ZIP</strong> into this folder</li>
-      <li>Extract <strong>platform-tools ZIP</strong> into <code>C:\gtneo3-unlock\platform-tools</code></li>
-    </ol>
-    <p>Your folder structure should look exactly like this:</p>
-    <div class="code-block">
-      <div class="code-header"><span>📁 File Structure</span></div>
-      <pre>C:\gtneo3-unlock\
-├── PenumbraDrivers.exe      ← USB driver installer
-├── imei-backup.bat           ← IMEI/NV backup script
-├── unlockbt1.bat             ← Step 1: Flash ENG preloader
-├── unlockbt2.bat             ← Step 2: Unlock bootloader
-├── [other files]
-└── platform-tools\           ← Google's ADB + Fastboot
-    ├── adb.exe
-    ├── fastboot.exe
-    └── ...</pre>
-    </div>
-  </div>
-
-  <!-- ==================== STEP 3 ==================== -->
-  <div class="step-card" id="step3">
-    <div class="step-header">
-      <div class="step-number">3</div>
-      <div>
-        <div class="step-title">Install USB Drivers (Penumbra)</div>
-        <div class="step-subtitle">Enables communication between PC and phone in preloader mode</div>
-      </div>
-    </div>
-    <ol>
-      <li>Navigate to <code>C:\gtneo3-unlock</code></li>
-      <li><strong>Right-click</strong> <code>PenumbraDrivers.exe</code> → <strong>Run as Administrator</strong></li>
-      <li>In the driver installer window, select <strong>libusb</strong> as the driver type</li>
-      <li>Click <strong>Install</strong> and wait for completion</li>
-      <li>If Windows shows a security warning, click <strong>"Install anyway"</strong></li>
-      <li><strong>Restart your PC</strong> — the drivers will not work without a reboot</li>
-    </ol>
-    <div class="warn-box info">
-      <span class="icon">💡</span>
-      <div class="content"><p>If the installer says "no devices found" — that's normal. The driver gets installed regardless. The phone will be detected when you connect it in Step 5.</p></div>
-    </div>
-  </div>
-
-  <!-- ==================== STEP 4 ==================== -->
-  <div class="step-card" id="step4">
-    <div class="step-header">
-      <div class="step-number">4</div>
-      <div>
-        <div class="step-title">Backup IMEI &amp; NV Data</div>
-        <div class="step-subtitle">⚠️ CRITICAL — without this backup, IMEI loss is permanent</div>
-      </div>
-    </div>
-    <div class="warn-box danger">
-      <span class="icon">⚠️</span>
-      <div class="content"><p><strong>If you lose your IMEI and don't have this backup, you'll have NO network, NO calls, and NO mobile data forever.</strong> Save this backup to cloud storage or an external drive.</p></div>
-    </div>
-    <ol>
-      <li><strong>Enable Developer Options:</strong> Settings → About Phone → Tap <strong>Build Number</strong> 7 times quickly</li>
-      <li><strong>Enable USB Debugging:</strong> Settings → System → Developer Options → Toggle <strong>USB Debugging</strong> ON</li>
-      <li>Connect your phone to the PC via USB cable</li>
-      <li>On your phone screen, you'll see an <strong>RSA key fingerprint prompt</strong> — tap <strong>Allow</strong> / <strong>OK</strong></li>
-      <li>On your PC, run <code>imei-backup.bat</code> (double-click it)</li>
-      <li>The script will create a file like <code>NV_Backup_20260623.bin</code></li>
-      <li><strong>Immediately save this file to Google Drive, email it to yourself, or copy it to a USB stick</strong></li>
-    </ol>
-    <div class="code-block">
-      <div class="code-header"><span>📋 Expected Output</span></div>
-      <pre><span class="dim">C:\gtneo3-unlock&gt; imei-backup.bat</span>
-[*] Reading NV data from device...
-[*] Backup saved to: NV_Backup_20260623.bin
-[<span class="ok"> OK </span>] Backup completed successfully. Keep this file safe!</pre>
-    </div>
-  </div>
-
-  <!-- ==================== STEPS 5-6 ==================== -->
-  <div class="grid-2">
-
-    <div class="step-card" id="step5">
-      <div class="step-header">
-        <div class="step-number">5</div>
-        <div>
-          <div class="step-title">Flash ENG Preloader</div>
-          <div class="step-subtitle">The critical step — bypasses bootloader locks</div>
-        </div>
-      </div>
-      <ol>
-        <li><strong>Power OFF</strong> your phone completely</li>
-        <li>Wait <strong>10 seconds</strong> after the screen goes black</li>
-        <li>On your PC, run <code>unlockbt1.bat</code></li>
-        <li>The script will display: <code>Waiting for device...</code></li>
-        <li><strong>Now connect the phone</strong> to the PC via USB cable</li>
-        <li>Do NOT press any buttons — the phone should be off</li>
-        <li>The script will detect the phone and flash the ENG preloader automatically</li>
-        <li>When complete, the phone will boot into <strong>Recovery Mode</strong></li>
-      </ol>
-      <div class="code-block">
-        <div class="code-header"><span>📋 Expected Output</span></div>
-        <pre><span class="dim">C:\gtneo3-unlock&gt; unlockbt1.bat</span>
-[*] Waiting for device...
-[+] Device detected!
-[*] Flashing ENG preloader...
-[<span class="ok"> OK </span>] Preloader flashed successfully!
-[*] Device will now boot to recovery...</pre>
-      </div>
-      <div class="warn-box warning">
-        <span class="icon">⚠️</span>
-        <div class="content"><p><strong>Script stuck on "Waiting for device"?</strong> Try these fixes in order:</p>
-          <ol style="margin-top:6px;padding-left:18px;">
-            <li>Hold <strong>Vol Up + Vol Down</strong> while connecting the USB cable</li>
-            <li>Use a <strong>USB 2.0 port</strong> (black color, not blue)</li>
-            <li>Try a <strong>different USB cable</strong> (must be data sync, not charge-only)</li>
-            <li>Reinstall PenumbraDrivers (Step 3) and reboot</li>
-            <li>Double-check Windows Defender is OFF (Step 1)</li>
-          </ol>
-        </div>
-      </div>
-      <div class="warn-box info">
-        <span class="icon">💡</span>
-        <div class="content"><p><strong>Touch not working in recovery?</strong> This happens if you have a replaced/non-original screen. Connect a <strong>USB OTG mouse</strong> via a USB-C adapter to navigate.</p></div>
-      </div>
+      <ul>
+        <li><strong>A/B slots:</strong> most modern phones have two system slots (A/B) for seamless updates. Flashing to the wrong/inactive slot — or changing slot mid-way — is a common soft-brick. Your guide's slot-check step is mandatory, not optional.</li>
+        <li><strong>Stock OTA after unlocking:</strong> official updates usually still install, but can overwrite/replace modified boot images and break root. Many phones also reject OTAs once the bootloader state changed. Take a backup before every OTA.</li>
+        <li><strong>Exact-build firmware only.</strong> Android version, security patch, and region (IN/CN/GLOBAL/EU) all matter. A firmware for a sibling model can hard-brick a phone.</li>
+        <li><strong>Keep stock images.</strong> Extract and save pristine <code>boot</code>/<code>init_boot</code>/<code>vbmeta</code> (and full stock firmware) before modifying anything. They are your way back.</li>
+        <li><strong>Android 13+:</strong> patched images go to <code>init_boot</code>, not <code>boot</code>, for Magisk on many devices. Flashing a boot_patch to the wrong partition does nothing good.</li>
+      </ul>
     </div>
 
-    <div class="step-card" id="step6">
-      <div class="step-header">
-        <div class="step-number">6</div>
-        <div>
-          <div class="step-title">Format Data in Recovery</div>
-          <div class="step-subtitle">Required after flashing the ENG preloader</div>
-        </div>
-      </div>
-      <ol>
-        <li>Your phone should now be in <strong>Realme Recovery Mode</strong> (blue/orange background)</li>
-        <li>Use <strong>Volume buttons</strong> to navigate, <strong>Power button</strong> to select</li>
-        <li>Select <strong>Format data</strong> from the menu</li>
-        <li>Type <code>yes</code> when prompted (use the on-screen keyboard)</li>
-        <li>Wait for the format to complete (takes 10–30 seconds)</li>
-        <li>Select <strong>Reboot</strong></li>
-        <li>The phone will restart and boot into <strong>Android Setup</strong></li>
-      </ol>
-      <div class="warn-box info">
-        <span class="icon">💡</span>
-        <div class="content"><p><strong>Pro tip:</strong> You don't need to sign in to Google or connect to WiFi yet. Skip through the setup wizard quickly — you'll set it up properly after the unlock is complete.</p></div>
-      </div>
+    <h3>Relocking — the dangerous button</h3>
+    <div class="warn-red">
+      <p><strong>⛔ Never relock a bootloader unless the phone is 100% stock</strong> — same firmware it shipped with (or the exact current stock build), stock recovery, no modifications, and verified by your per-phone guide. Relocking a modified system is one of the most reliable ways to permanently brick a phone. When in doubt, stay unlocked.</p>
     </div>
 
-  </div>
-
-  <!-- ==================== STEPS 7-8 ==================== -->
-  <div class="grid-2">
-
-    <div class="step-card" id="step7">
-      <div class="step-header">
-        <div class="step-number">7</div>
-        <div>
-          <div class="step-title">Enable OEM Unlocking</div>
-          <div class="step-subtitle">Must be ON for the unlock command to work</div>
-        </div>
-      </div>
-      <ol>
-        <li>Phone will boot to the Android setup screen</li>
-        <li>Skip through the setup — tap <strong>"Skip"</strong> or <strong>"Not now"</strong> for everything</li>
-        <li>Go to <strong>Settings</strong> → <strong>About Phone</strong></li>
-        <li>Tap <strong>Build Number</strong> 7 times quickly (you'll see a toast: "You are now a developer!")</li>
-        <li>Go back → <strong>Settings</strong> → <strong>System</strong> → <strong>Developer Options</strong></li>
-        <li>Find <strong>OEM Unlocking</strong> and toggle it <span class="tag green">ON</span></li>
-        <li>Also toggle <strong>USB Debugging</strong> <span class="tag green">ON</span></li>
-      </ol>
-      <div class="warn-box danger">
-        <span class="icon">🔴</span>
-        <div class="content"><p>If <strong>OEM Unlocking</strong> is greyed out or missing, your slot might still be on B, or the ENG preloader didn't flash correctly. Do NOT proceed — go back to Step 5.</p></div>
-      </div>
+    <h3>IMEI, baseband &amp; connectivity</h3>
+    <div class="card">
+      <ul>
+        <li>After any major flash, verify: <code>*#06#</code> shows both IMEIs, signal appears, and <strong>baseband version is not "unknown"</strong>. "Unknown baseband" = modem/NVRAM damage — stop and follow your model's restore path.</li>
+        <li>MediaTek devices store calibration in NVRAM. Guides for such phones include NVRAM backup/restore steps — do not skip them.</li>
+        <li>If connectivity dies after flashing, do not keep flashing random fixes. Return to the exact stock firmware first, then diagnose.</li>
+      </ul>
     </div>
 
-    <div class="step-card" id="step8">
-      <div class="step-header">
-        <div class="step-number">8</div>
-        <div>
-          <div class="step-title">Unlock the Bootloader</div>
-          <div class="step-subtitle">This is the moment — executing the unlock</div>
-        </div>
-      </div>
-      <ol>
-        <li>On your PC, open a <strong>Command Prompt</strong> in the tool folder:<br/>
-          <span style="color:var(--text-muted);font-size:0.85rem;">(Shift + Right-click in <code>C:\gtneo3-unlock</code> → "Open command window here")</span></li>
-        <li>Run: <code>unlockbt2.bat</code></li>
-        <li>The phone will reboot to <strong>bootloader mode</strong></li>
-        <li>On the phone screen, you'll see small text on the left side — this is the unlock prompt</li>
-        <li><strong>Press Volume Up</strong> to highlight the unlock option</li>
-        <li><strong>Press Power</strong> within 5 seconds to confirm</li>
-        <li>The phone will display: <code>Unlocking bootloader...</code></li>
-        <li>It will automatically reboot after unlocking</li>
-      </ol>
-      <div class="code-block">
-        <div class="code-header"><span>📋 What You'll See</span></div>
-        <pre><span class="dim">On phone screen:</span>
-  <span class="hl">  → Unlock bootloader?</span>
-     (Volume Up to select, Power to confirm)
-
-<span class="dim">Then phone shows:</span>
-  [ Unlocking bootloader... ]
-  [ Bootloader unlocked!     ]</pre>
-      </div>
+    <h3>Keeping yourself recoverable</h3>
+    <div class="card">
+      <ul>
+        <li>Keep a written record: model, build, slot used, what you flashed, and dates. Future-you (and anyone helping you) needs it.</li>
+        <li>Download official recovery tools for your brand before you need them (fastboot ROMs, MSM Download Tool, SP Flash Tool setups, Odin, MiFlash — whatever your model uses).</li>
+        <li>One change at a time. Unlock → boot → verify → next step. Stacking unlock + recovery + root + ROM in one evening is how recoverable mistakes become unrecoverable ones.</li>
+        <li>A soft-brick (stuck logo/fastboot loop) is usually fixable with stock firmware. A hard-brick (no sign of life, no fastboot) may need authorised-service tools — prevention is worth more than any rescue guide.</li>
+      </ul>
     </div>
 
-  </div>
-
-  <!-- ==================== STEP 9 ==================== -->
-  <div class="step-card" id="step9">
-    <div class="step-header">
-      <div class="step-number">9</div>
-      <div>
-        <div class="step-title">Verify the Unlock</div>
-        <div class="step-subtitle">Confirm everything worked correctly</div>
-      </div>
-    </div>
-    <p>After the phone reboots, open Command Prompt and run:</p>
-    <div class="code-block">
-      <div class="code-header"><span>💻 Verify Command</span><button class="copy-btn" onclick="copyCode(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
-      <pre>fastboot getvar unlocked</pre>
-    </div>
-    <p>You should see:</p>
-    <div class="code-block">
-      <div class="code-header"><span>✅ Expected Output</span><button class="copy-btn" onclick="copyCode(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
-      <pre><span class="ok">unlocked: yes</span></pre>
-    </div>
-    <p>Then reboot your phone:</p>
-    <div class="code-block">
-      <div class="code-header"><span>💻 Reboot Command</span><button class="copy-btn" onclick="copyCode(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
-      <pre>fastboot reboot</pre>
-    </div>
-    <div class="warn-box success" style="margin-top:16px;">
-      <span class="icon">🎉</span>
-      <div class="content"><p><strong>Bootloader successfully unlocked!</strong> Your phone is now free for custom ROMs, rooting, and modifications.</p></div>
-    </div>
-  </div>
-
-  <!-- ==================== POST-UNLOCK ==================== -->
-  <div class="card">
-    <h2 class="section-title"><span class="icon">🚀</span> What to Do After Unlocking</h2>
-    <div class="grid-2">
-      <div style="background:rgba(56,189,248,0.03);border:1px solid rgba(56,189,248,0.08);border-radius:var(--radius-sm);padding:24px;">
-        <h3 style="font-size:1.1rem;font-weight:700;color:var(--accent);margin-bottom:8px;">📱 Stay on Stock + Root</h3>
-        <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:10px;">Keep the original Realme firmware but gain root access with Magisk.</p>
-        <ul style="font-size:0.9rem;padding-left:18px;">
-          <li style="margin-bottom:4px;">Patch <code>boot.img</code> with <strong>Magisk</strong></li>
-          <li style="margin-bottom:4px;">Keep stock recovery (no TWRP needed)</li>
-          <li style="margin-bottom:4px;">OTA updates work (re-patch boot.img after each)</li>
-        </ul>
-        <p style="margin-top:10px;"><a href="#rooting" style="color:var(--accent);font-weight:600;">→ Jump to Rooting Guide</a></p>
-      </div>
-      <div style="background:rgba(167,139,250,0.03);border:1px solid rgba(167,139,250,0.08);border-radius:var(--radius-sm);padding:24px;">
-        <h3 style="font-size:1.1rem;font-weight:700;color:#a78bfa;margin-bottom:8px;">🤖 Flash Custom ROMs</h3>
-        <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:10px;">Install a custom Android ROM for a cleaner, faster experience.</p>
-        <ul style="font-size:0.9rem;padding-left:18px;">
-          <li style="margin-bottom:4px;">LineageOS 21, EvolutionX, crDroid, Derpfest</li>
-          <li style="margin-bottom:4px;">⚠️ <strong>Delete <code>preloader_raw.img</code></strong> from ROM ZIP before flashing</li>
-          <li style="margin-bottom:4px;">Flash via <code>fastboot flash</code> commands</li>
-        </ul>
-        <p style="margin-top:10px;"><a href="#custom-roms" style="color:var(--accent);font-weight:600;">→ Jump to Custom ROMs</a></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== ROOTING ==================== -->
-  <div class="step-card" id="rooting">
-    <div class="step-header">
-      <div class="step-number" style="background:linear-gradient(135deg,#4ade80,#22c55e);">R</div>
-      <div>
-        <div class="step-title">Rooting with Magisk</div>
-        <div class="step-subtitle">Based on <a href="https://xdaforums.com/t/guideline-root-gt-neo-3-80w-rmx3561-using-magisk.4602213/" style="color:var(--accent)">XDA Root Guide</a></div>
-      </div>
+    <h2 id="troubleshooting"><span class="icon">🔧</span> Troubleshooting — Universal Fixes</h2>
+    <div class="card">
+      <ul>
+        <li><strong><code>fastboot devices</code> is empty:</strong> wrong cable (charge-only), missing drivers, phone not actually in fastboot mode, or a flaky USB port. Fix the connection first.</li>
+        <li><strong><code>adb devices</code> shows "unauthorized":</strong> unlock the phone and accept the USB-debugging prompt on screen.</li>
+        <li><strong>Stuck on boot logo after unlock:</strong> first boot after the wipe is slow — give it 10 minutes. Still stuck? Boot stock recovery and factory-reset once via the menu. Still stuck → reflash exact stock firmware for your build/slot.</li>
+        <li><strong>Unlock command rejected ("not allowed"):</strong> OEM unlocking toggle off, brand application/binding step skipped, or wrong mode (fastbootd vs bootloader). Recheck your per-phone guide's preconditions.</li>
+        <li><strong>Phone reboot-loops after OTA:</strong> the update replaced a modified boot image or landed on the other slot. Boot to fastboot, check active slot, restore stock images for your exact build.</li>
+        <li><strong>No signal / unknown baseband:</strong> stop flashing. Note IMEI from your pre-work backup, then follow the restore section of your model's guide.</li>
+      </ul>
     </div>
 
-    <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:var(--radius-sm);padding:24px 28px;margin-bottom:24px;">
-      <h3 style="font-size:1.15rem;font-weight:700;color:var(--accent);margin-bottom:4px;">Step 1: Get boot.img</h3>
-      <p style="font-size:0.95rem;color:var(--text-secondary);margin-bottom:14px;">You need the stock boot image from your current firmware to patch with Magisk. Choose either option:</p>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch;">
-        <div style="background:rgba(0,0,0,0.2);border-radius:var(--radius-sm);padding:20px 22px;">
-          <div style="font-weight:700;color:var(--text);font-size:1rem;margin-bottom:8px;">🅰️ Extract from OTA</div>
-          <p style="font-size:0.9rem;color:var(--text-muted);margin:0 0 10px;">Install payload_dumper and extract from your firmware package:</p>
-          <div class="code-block" style="margin:0;">
-            <div class="code-header"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
-            <pre>pip install payload_dumper
-payload_dumper.py ota.zip</pre>
-          </div>
-        </div>
-        <div style="background:rgba(0,0,0,0.2);border-radius:var(--radius-sm);padding:20px 22px;">
-          <div style="font-weight:700;color:var(--text);font-size:1rem;margin-bottom:8px;">🅱️ Pull from Phone</div>
-          <p style="font-size:0.9rem;color:var(--text-muted);margin:0 0 10px;">Extract boot.img directly from your device via ADB:</p>
-          <div class="code-block" style="margin:0;">
-            <div class="code-header"><span>ADB</span><button class="copy-btn" onclick="copyCode(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
-            <pre>adb shell
-dd if=/dev/block/bootdevice/by-name/boot of=/sdcard/boot.img
-adb pull /sdcard/boot.img</pre>
-          </div>
-        </div>
-      </div>
-      <div style="margin-top:14px;padding:14px 18px;background:rgba(56,189,248,0.04);border:1px solid rgba(56,189,248,0.08);border-radius:var(--radius-sm);">
-        <p style="font-size:0.9rem;color:var(--text-secondary);margin:0;display:flex;align-items:center;gap:8px;">
-          <span>📌</span>
-          <span>Your firmware OTA URL: </span>
-          <code style="background:rgba(0,0,0,0.3);padding:4px 10px;border-radius:6px;font-size:0.75rem;word-break:break-all;flex:1;">https://gauss-opexcostmanual-eu.allawnofs.com/remove-08a77f8628e6aa653cb262be7656d279/component-ota/25/03/25/d0d6022e9eeb44c7b5b91bc343f93fa0.zip</code>
-        </p>
-      </div>
+    <div class="note-green">
+      <p><strong>✅ The rule that prevents most bricks:</strong> exact model + exact build + exact guide + stock firmware already on your PC <em>before</em> you type the first command. Everything else is details.</p>
     </div>
 
-    <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:var(--radius-sm);padding:24px 28px;margin-bottom:24px;">
-      <h3 style="font-size:1.15rem;font-weight:700;color:var(--accent);margin-bottom:4px;">Step 2: Patch with Magisk App</h3>
-      <p style="font-size:0.95rem;color:var(--text-secondary);margin-bottom:14px;">Magisk modifies the boot image to grant root access. Follow these steps on your phone:</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
-        <div>
-          <ol style="font-size:1rem;padding-left:22px;margin:0;">
-            <li style="margin-bottom:8px;">Transfer <code style="font-size:0.9rem;">boot.img</code> to your phone (USB or cloud)</li>
-            <li style="margin-bottom:8px;">Download the latest <strong><a href="https://github.com/topjohnwu/Magisk/releases/latest" style="color:var(--accent)">Magisk APK</a></strong></li>
-            <li style="margin-bottom:8px;">Install the APK on your phone</li>
-            <li style="margin-bottom:8px;">Open <strong>Magisk</strong> app → tap <strong>Install</strong> next to "Magisk"</li>
-            <li style="margin-bottom:8px;">Tap <strong>"Select and Patch a File"</strong></li>
-            <li style="margin-bottom:8px;">Navigate to and select your <code style="font-size:0.9rem;">boot.img</code></li>
-            <li style="margin-bottom:8px;">Wait for patching to finish (5–10 seconds)</li>
-            <li style="margin-bottom:0;">Transfer <code style="font-size:0.9rem;">magisk_patched-*.img</code> back to your PC</li>
-          </ol>
-        </div>
-        <div style="background:rgba(0,0,0,0.2);border-radius:var(--radius-sm);padding:24px;display:flex;flex-direction:column;justify-content:center;">
-          <div style="text-align:center;margin-bottom:12px;">
-            <span style="font-size:3rem;">🛡️</span>
-          </div>
-          <p style="font-size:0.95rem;color:var(--text-secondary);text-align:center;margin:0;">The patched file is usually named<br/>
-            <code style="font-size:1rem;">magisk_patched-xxxxxxxx.img</code></p>
-        </div>
-      </div>
-    </div>
-
-    <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:var(--radius-sm);padding:24px 28px;">
-      <h3 style="font-size:1.15rem;font-weight:700;color:var(--accent);margin-bottom:4px;">Step 3: Flash Patched Boot &amp; Verify</h3>
-      <p style="font-size:0.95rem;color:var(--text-secondary);margin-bottom:14px;">Boot your phone into <strong>fastboot mode</strong> (Power + Vol Down) and connect to PC:</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;">
-        <div class="code-block" style="margin:0;">
-          <div class="code-header"><span>Fastboot</span><button class="copy-btn" onclick="copyCode(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
-          <pre>fastboot flash boot magisk_patched-*.img
-fastboot reboot</pre>
-        </div>
-        <div>
-          <p style="font-size:1rem;color:var(--text-secondary);margin-bottom:8px;">After reboot, open the <strong>Magisk app</strong>. You should see:</p>
-          <div class="warn-box success" style="margin:0;">
-            <span class="icon">✅</span>
-            <div class="content"><p style="font-size:1rem;"><strong>Installed: Yes</strong> (with version number)</p></div>
-          </div>
-          <p style="font-size:0.88rem;color:var(--text-muted);margin-top:8px;">If it doesn't show "Installed: Yes", re-check the filename and try again.</p>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- ==================== FIRMWARE + ROMS ==================== -->
-  <div class="grid-2">
-
-    <div class="step-card">
-      <h2 class="section-title"><span class="icon">📦</span> Stock Firmware OTAs</h2>
-      <p style="font-size:0.9rem;color:var(--text-secondary);">Full OTA table from <a href="https://docs.google.com/document/d/1zzIi3n2aXDRSGKynhFYw5_uUAlCFZ5aVYCzIfk0Z-BU" style="color:var(--accent)">Google Doc</a> — all versions and regions. Latest known: <strong>14.0.0.2200(EX01)</strong> (Oct 2025 IN).</p>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-        <div>
-          <h3>Your version: RMX3561_14.0.0.932(EX01)</h3>
-          <table>
-            <thead><tr><th>Version</th><th>Region</th><th>Download</th></tr></thead>
-            <tbody>
-              <tr><td>14.0.0.932</td><td><span class="tag blue">IN</span></td><td><a href="https://gauss-opexcostmanual-eu.allawnofs.com/remove-08a77f8628e6aa653cb262be7656d279/component-ota/25/03/25/d0d6022e9eeb44c7b5b91bc343f93fa0.zip">Download</a></td></tr>
-              <tr><td>14.0.0.932</td><td><span class="tag blue">EUEX</span></td><td><a href="https://gauss-opexcostmanual-sg.allawnofs.com/remove-1c475779b2ce1f5800cd3fad7838412c/component-ota/25/03/25/9bb53915f513446981248c12464a45c8.zip">Download</a></td></tr>
-              <tr><td>14.0.0.932</td><td><span class="tag blue">ID</span></td><td><a href="https://gauss-opexcostmanual-eu.allawnofs.com/remove-efc3342f8627f289ac315bccb4c5480b/component-ota/25/03/25/acbf4d5769ab4ea1a1efdb12c8fad84e.zip">Download</a></td></tr>
-              <tr><td>14.0.0.932</td><td><span class="tag blue">TW</span></td><td><a href="https://gauss-opexcostmanual-eu.allawnofs.com/remove-0392aa584ac66aab9152fa0ee94cc5df/component-ota/25/03/25/59313f55aef3457089f74ba128739da7.zip">Download</a></td></tr>
-              <tr><td>14.0.0.940</td><td><span class="tag purple">Export</span></td><td><a href="https://rms01.realme.net/sw/RMX3561export_11_14.0.0.940EX01_2025011609400163.zip">Download</a></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div>
-          <h3>Latest: RMX3561_14.0.0.2200(EX01)</h3>
-          <table>
-            <thead><tr><th>Version</th><th>Region</th><th>Download</th></tr></thead>
-            <tbody>
-              <tr><td>14.0.0.2200</td><td><span class="tag blue">IN</span></td><td><a href="https://gauss-opexcostmanual-eu.allawnofs.com/remove-1738def7eaa23bfd04c1ff80112d950d/component-ota/25/10/18/483a10e9a9e54c02805c8fc5605730ff.zip">Download</a></td></tr>
-              <tr><td>14.0.0.2200</td><td><span class="tag blue">EUEX</span></td><td><a href="https://gauss-opexcostmanual-sg.allawnofs.com/remove-2c9139e4f11b9763ce032e02e1b83f25/component-ota/25/10/18/78a1276f0dad46c8acd42c93353b60d6.zip">Download</a></td></tr>
-              <tr><td>14.0.0.2200</td><td><span class="tag blue">ID</span></td><td><a href="https://gauss-opexcostmanual-eu.allawnofs.com/remove-5604b2f5f656e3ad8fe2f3458e219171/component-ota/25/10/18/0e5640eaf43a49e4ac244611126c05b8.zip">Download</a></td></tr>
-              <tr><td>14.0.0.920</td><td><span class="tag purple">Export</span></td><td><a href="https://rms01.realme.net/sw/RMX3561export_11_14.0.0.920EX01_2024103014430000.zip">Download</a></td></tr>
-              <tr><td>14.0.0.920</td><td><span class="tag blue">GDPR</span></td><td><a href="https://rms01.realme.net/sw/RMX3561GDPR_11_14.0.0.920EX01_2024103014450000.zip">Download</a></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <h3>Rollback Packages</h3>
-      <table>
-        <thead><tr><th>Target</th><th>Download</th></tr></thead>
-        <tbody>
-          <tr><td>Android 13 (RUI 4.0) IN</td><td><a href="https://download.c.realme.com/flash/Rollbackpack/realme_GT_Neo3/UI4.0/RMX3561_11_C_OTA_1240_all_ws109R_00011011_IN.zip">Download</a></td></tr>
-          <tr><td>Android 12 (RUI 3.0) IN</td><td><a href="https://download.c.realme.com/flash/Rollbackpack/realme_GT_Neo3/RMX3561_11_A_OTA_0150_all_96e7d9_IN.zip">Download</a></td></tr>
-          <tr><td>Android 12 (RUI 3.0) CN</td><td><a href="https://rbp01.realme.net/GT_Neo3/UI4.0/RMX3560_11_C_OTA_1240_all_CDSeWu_CN.zip">Download</a></td></tr>
-        </tbody>
-      </table>
-      <div class="warn-box info">
-        <span class="icon">ℹ️</span>
-        <div class="content"><p><strong>Getting a 403 error?</strong> Realme's Gauss servers block browser downloads. Use <strong>1DM</strong> app from Play Store on your phone — it handles the required headers.</p></div>
-      </div>
-
-      <div style="margin-top:20px;padding:20px;background:rgba(56,189,248,0.03);border:1px solid rgba(56,189,248,0.08);border-radius:var(--radius-sm);">
-        <h3 style="font-size:1rem;font-weight:700;color:var(--accent);margin-bottom:6px;">🔄 How to Apply OTA Updates After Unlock (Stock + Rooted)</h3>
-        <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:8px;">You can still receive OTA updates with an unlocked bootloader. To keep root after updating:</p>
-        <ol style="font-size:0.88rem;padding-left:18px;margin:0;">
-          <li style="margin-bottom:4px;">When OTA is downloaded, <strong>do NOT press "Install & restart" yet</strong></li>
-          <li style="margin-bottom:4px;">Open <strong>Magisk</strong> app → tap <strong>Install</strong> → <strong>Install to Inactive Slot</strong></li>
-          <li style="margin-bottom:4px;">Magisk will root the other slot before the OTA applies</li>
-          <li style="margin-bottom:4px;"><strong>After</strong> Magisk finishes, go back and tap <strong>"Install & restart"</strong> in the OTA dialog</li>
-          <li style="margin-bottom:0;">Phone reboots, applies OTA, and you <strong>keep root</strong> automatically</li>
-        </ol>
-        <div class="warn-box warning" style="margin-top:8px;">
-          <span class="icon">💡</span>
-          <div class="content"><p style="font-size:0.85rem;">After major Android upgrades (e.g. Android 14 → 15), you may need to re-patch boot.img manually. Always check XDA for compatibility.</p></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="step-card" id="custom-roms">
-      <h2 class="section-title"><span class="icon">🤖</span> Custom ROMs</h2>
-      <p style="font-size:0.9rem;color:var(--text-secondary);">Source: <a href="https://sourceforge.net/projects/realme-gt-neo3/" style="color:var(--accent)">SourceForge — realme-gt-neo3</a></p>
-      <p style="font-size:0.9rem;color:var(--text-secondary);">Codename: <code style="background:rgba(255,255,255,0.06);padding:2px 8px;border-radius:4px;">lisaa</code> — same ROMs for RMX3560 and RMX3561</p>
-      <div class="warn-box danger">
-        <span class="icon">⚠️</span>
-        <div class="content"><p><strong>Never flash <code>preloader_raw.img</code> from any ROM ZIP.</strong> Delete it from the ZIP before extracting. This is the #1 cause of hardbricks on this device.</p></div>
-      </div>
-      <table>
-        <thead><tr><th>ROM</th><th>Android</th><th>Download</th></tr></thead>
-        <tbody>
-          <tr><td>LineageOS 21</td><td>14</td><td><a href="https://sourceforge.net/projects/realme-gt-neo3/files/LineageOs/lineage-21.0-20241207-UNOFFICIAL-lisaa.zip/download">Download</a></td></tr>
-          <tr><td>EvolutionX 14.0 v9.6</td><td>14</td><td><a href="https://sourceforge.net/projects/realme-gt-neo3/files/Evox/EvolutionX-14.0-20241214-lisaa-v9.6-Unofficial.zip/download">Download</a></td></tr>
-          <tr><td>crDroid 14.0 v10.10</td><td>14</td><td><a href="https://sourceforge.net/projects/realme-gt-neo3/files/Crdroid/">SourceForge</a></td></tr>
-          <tr><td>Derpfest 14</td><td>14</td><td><a href="https://sourceforge.net/projects/realme-gt-neo3/files/Derpfest/">SourceForge</a></td></tr>
-          <tr><td>LineageOS 22</td><td>15</td><td><a href="https://sourceforge.net/projects/realme-gt-neo3/files/Los22/">SourceForge (WIP)</a></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-  </div>
-
-  <!-- ==================== NV BACKUP RESTORE ==================== -->
-  <div class="card full-width">
-    <h2 class="section-title"><span class="icon">💾</span> How to Restore IMEI / NV Data (If Lost)</h2>
-    <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:12px;">If you lose your IMEI after flashing a custom ROM or due to a failed operation, use the backup you created in Step 4 to restore it.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
-      <div style="background:rgba(0,0,0,0.2);border-radius:var(--radius-sm);padding:20px 22px;">
-        <h3 style="font-size:1rem;font-weight:700;color:var(--accent);margin-bottom:6px;">Method 1: Using the Backup Script</h3>
-        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:8px;">The same tool folder includes a restore script:</p>
-        <div class="code-block" style="margin:0;">
-          <div class="code-header"><span>CMD</span><button class="copy-btn" onclick="copyCode(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
-          <pre># Place NV_Backup_*.bin in the tool folder
-# Run this (if available):
-imei-restore.bat</pre>
-        </div>
-      </div>
-      <div style="background:rgba(0,0,0,0.2);border-radius:var(--radius-sm);padding:20px 22px;">
-        <h3 style="font-size:1rem;font-weight:700;color:var(--accent);margin-bottom:6px;">Method 2: Using MTKClient (Linux/PC)</h3>
-        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:8px;">If the batch script doesn't have restore:</p>
-        <div class="code-block" style="margin:0;">
-          <div class="code-header"><span>MTKClient</span><button class="copy-btn" onclick="copyCode(this)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
-          <pre>python mtk w nvram NV_Backup_20260623.bin</pre>
-        </div>
-      </div>
-    </div>
-    <div class="warn-box danger" style="margin-top:14px;">
-      <span class="icon">⚠️</span>
-      <div class="content"><p><strong>If you don't have a backup, IMEI loss is permanent.</strong> No one can generate a working IMEI for your device — it's unique to your hardware. Always back up before flashing.</p></div>
-    </div>
-  </div>
-
-  <!-- ==================== TROUBLESHOOTING ==================== -->
-  <div class="card full-width">
-    <h2 class="section-title"><span class="icon">🔧</span> Troubleshooting</h2>
-    <div class="trouble-grid">
-      <div class="trouble-item">
-        <h3>"Waiting for device" — script can't detect phone</h3>
-        <div class="cause">Windows Defender blocking drivers / wrong USB port / bad cable / wrong phone mode</div>
-        <ul>
-          <li>✅ Disable Windows Defender (Real-time + Core Isolation), then reboot</li>
-          <li>✅ Use a <strong>USB 2.0 port</strong> (black, not blue)</li>
-          <li>✅ Try a <strong>different data cable</strong> (not charge-only)</li>
-          <li>✅ Hold <strong>Vol Up + Vol Down</strong> while connecting</li>
-          <li>✅ Reinstall PenumbraDrivers → reboot PC</li>
-          <li>✅ Check Device Manager for "libusb" or "MediaTek" devices</li>
-        </ul>
-      </div>
-      <div class="trouble-item">
-        <h3>Recovery boots but touch doesn't work</h3>
-        <div class="cause">This happens if you have a replaced or non-original screen</div>
-        <ul>
-          <li>✅ Connect a <strong>USB OTG mouse</strong> via USB-C adapter</li>
-          <li>✅ Navigate to "Format data" using the mouse, then reboot</li>
-          <li>✅ If no OTG adapter, try pressing Power 10s to force reboot</li>
-        </ul>
-      </div>
-      <div class="trouble-item">
-        <h3>"flashing unlock is not allowed"</h3>
-        <div class="cause">OEM Unlocking is disabled in Developer Options</div>
-        <ul>
-          <li>✅ Boot to system normally (not bootloader)</li>
-          <li>✅ Settings → Developer Options → Enable <strong>OEM Unlocking</strong></li>
-          <li>✅ <code>adb reboot bootloader</code> then <code>fastboot flashing unlock</code></li>
-          <li>✅ If OEM Unlocking is greyed out, the ENG preloader didn't flash fully — retry Step 5</li>
-        </ul>
-      </div>
-      <div class="trouble-item">
-        <h3>Phone stuck at logo after unlock (won't boot)</h3>
-        <div class="cause">Normal after unlock — data needs to be formatted</div>
-        <ul>
-          <li>✅ Boot to Recovery: Power off → hold <strong>Power + Volume Down</strong></li>
-          <li>✅ Select <strong>Format data</strong> → type <code>yes</code> → reboot</li>
-          <li>✅ If recovery doesn't load, try <strong>Power + Volume Up</strong> instead</li>
-        </ul>
-      </div>
-      <div class="trouble-item">
-        <h3>"No valid slot to boot"</h3>
-        <div class="cause">Boot partition pointer is corrupted or on wrong slot</div>
-        <ul>
-          <li>✅ <code>fastboot --set-active=a</code> then <code>fastboot reboot</code></li>
-          <li>✅ If that fails: <code>fastboot --set-active=b</code> then try again</li>
-          <li>✅ Boot to recovery → Format data</li>
-        </ul>
-      </div>
-      <div class="trouble-item">
-        <h3>OTA download gives 403 error</h3>
-        <div class="cause">Realme's Gauss servers block direct browser downloads</div>
-        <ul>
-          <li>✅ Install <strong>1DM</strong> (Download Manager) from Play Store</li>
-          <li>✅ Copy the OTA link into 1DM — it handles the required headers</li>
-          <li>✅ Alternative: download via <strong>romdevelopers.com</strong> mirror</li>
-        </ul>
-      </div>
-      <div class="trouble-item">
-        <h3>Hard brick — phone completely dead, no response</h3>
-        <div class="cause">Flashed <code>preloader_raw.img</code>, cross-flashed wrong firmware, or relocked bootloader on non-stock</div>
-        <ul>
-          <li>1️⃣ Hold <strong>Vol Up + Vol Down</strong> → connect USB → check Device Manager for "MediaTek USB Port"</li>
-          <li>2️⃣ If detected → use <strong>SP Flash Tool</strong> or <strong>MTKClient</strong> to restore stock firmware</li>
-          <li>3️⃣ If not detected → needs <strong>Oplus Auth Tool</strong> (service center level)</li>
-          <li>4️⃣ Get help: <a href="https://t.me/RealmeGTNeo3discussion" style="color:var(--accent)">Telegram Support Group</a></li>
-          <li>5️⃣ Last resort: authorized Realme service center (may charge)</li>
-        </ul>
-      </div>
-      <div class="trouble-item">
-        <h3>Lost fastboot mode after successful unlock</h3>
-        <div class="cause">Rare — fastboot driver issue or boot partition issue</div>
-        <ul>
-          <li>✅ Re-run the unlock procedure from Step 5 (flash ENG preloader again)</li>
-          <li>✅ Or restore backed-up preloader via MTKClient</li>
-          <li>✅ On PC: reinstall fastboot drivers (part of platform-tools)</li>
-        </ul>
-      </div>
-      <div class="trouble-item">
-        <h3>Phone boots but no network / no IMEI</h3>
-        <div class="cause">NV data partition was wiped during flashing</div>
-        <ul>
-          <li>✅ Restore from the backup you made in Step 4 (see NV Restore section above)</li>
-          <li>✅ If no backup → permanent loss, send to service center</li>
-        </ul>
-      </div>
-      <div class="trouble-item">
-        <h3>Fastboot commands not recognized (PC side)</h3>
-        <div class="cause">platform-tools not in PATH or wrong directory</div>
-        <ul>
-          <li>✅ Ensure you're in <code>C:\gtneo3-unlock\platform-tools</code> or have added it to PATH</li>
-          <li>✅ Run: <code>cd C:\gtneo3-unlock\platform-tools</code> first</li>
-          <li>✅ Or use full path: <code>C:\gtneo3-unlock\platform-tools\fastboot.exe</code></li>
-        </ul>
-      </div>
-      <div class="trouble-item">
-        <h3>Phone won't enter preloader mode</h3>
-        <div class="cause">Phone not fully powered off / wrong button combination</div>
-        <ul>
-          <li>✅ Hold Power 10+ seconds to force shutdown</li>
-          <li>✅ Wait 15 seconds after screen goes black</li>
-          <li>✅ Try connecting with <strong>no buttons pressed</strong> first</li>
-          <li>✅ Then try <strong>Vol Up + Vol Down</strong> held while connecting</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== RESOURCES ==================== -->
-  <div class="card full-width" style="margin-bottom:48px;">
-    <h2 class="section-title"><span class="icon">📎</span> Resources</h2>
-    <div class="grid-3">
-      <div>
-        <h3 style="font-size:0.95rem;color:var(--accent);margin-bottom:8px;">Guides</h3>
-        <table>
-          <tbody>
-            <tr><td><a href="https://thundergod-thor.github.io/Gtneo3-bootloader_unlock/">Thundergod-thor</a></td></tr>
-            <tr><td><a href="https://ninjahunter1357.github.io/gtneo3-docs/">ninjahunter1357 (detailed docs)</a></td></tr>
-            <tr><td><a href="https://github.com/bkerler/mtkclient">MTKClient GitHub</a></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div>
-        <h3 style="font-size:0.95rem;color:var(--accent);margin-bottom:8px;">XDA Forums</h3>
-        <table>
-          <tbody>
-            <tr><td><a href="https://xdaforums.com/f/realme-gt-neo-3.12599/">GT Neo 3 Forum</a></td></tr>
-            <tr><td><a href="https://xdaforums.com/t/guideline-root-gt-neo-3-80w-rmx3561-using-magisk.4602213/">Root Guide</a></td></tr>
-            <tr><td><a href="https://xdaforums.com/t/unofficial-bootloader-unlocking-for-realme-gt-neo-3.4780491/">Unlock Discussion</a></td></tr>
-            <tr><td><a href="https://xdaforums.com/t/full-ota-package.4714559/">OTA Thread</a></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div>
-        <h3 style="font-size:0.95rem;color:var(--accent);margin-bottom:8px;">Telegram &amp; Downloads</h3>
-        <table>
-          <tbody>
-            <tr><td><a href="https://t.me/RealmeGTNeo3discussion">Support &amp; Discussion</a></td></tr>
-            <tr><td><a href="https://t.me/RealmGTNeo3_Official">Official Group</a></td></tr>
-            <tr><td><a href="https://sourceforge.net/projects/realme-gt-neo3/">SourceForge ROMs</a></td></tr>
-            <tr><td><a href="https://github.com/topjohnwu/Magisk/releases/latest">Magisk Latest</a></td></tr>
-            <tr><td><a href="https://support.halabtech.com/">HalabTech Stock Firmware</a></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div style="margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.06);">
-      <p style="font-size:0.82rem;color:var(--text-muted);line-height:1.8;">
-        <strong style="color:var(--text-secondary);">Unofficial tool — use at your own risk.</strong><br/>
-        Original method by <strong>Thundergod_thor</strong> &middot; Penumbra drivers by <strong>Shomy</strong><br/>
-          — @anandthetrickortreat (guidance) &middot; @Synguyen00, @NorvalBlast, @Santhosh (testing &amp; feedback)<br/>
-        Research conducted with <strong>Camofox Browser</strong>, verified across XDA, Google, GitHub, SourceForge, Telegram, and Realme OTA servers.
-      </p>
-    </div>
-  </div>
-
-</div>
-
-<script>
-function copyCode(btn) {
-  const pre = btn.closest('.code-block').querySelector('pre');
-  const text = pre.textContent.replace(/<[^>]+>/g, '').trim();
-  const orig = btn.innerHTML;
-  navigator.clipboard.writeText(text).then(() => {
-    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-    btn.classList.add('copied');
-    setTimeout(() => {
-      btn.innerHTML = orig;
-      btn.classList.remove('copied');
-    }, 2000);
-  }).catch(() => {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-    btn.classList.add('copied');
-    setTimeout(() => {
-      btn.innerHTML = orig;
-      btn.classList.remove('copied');
-    }, 2000);
-  });
-}
-</script>
-
+    <footer>
+      Educational guides for modifying your own device. Provided as-is — unlocking carries brick, data-loss, and warranty risk. Always follow the guide for your exact model and build.<br/>
+      Realme Bootloader Guides
+    </footer>
+  </main>
 </body>
 </html>
