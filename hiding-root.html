@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hiding Root — Concepts &amp; Honest Expectations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #0f1420;
+      --card-bg: rgba(18, 25, 45, 0.75);
+      --card-border: rgba(56, 189, 248, 0.08);
+      --card-hover: rgba(56, 189, 248, 0.14);
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --accent2: #a78bfa;
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.1);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.1);
+      --yellow: #fbbf24;
+      --yellow-bg: rgba(251, 191, 36, 0.1);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Background effects */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 20% 50%, rgba(56,189,248,0.03) 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 20%, rgba(167,139,250,0.02) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 60px 0 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 48px;
+    }
+    header .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    header .badge-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 14px;
+      border-radius: 100px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    header h1 {
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #f1f5f9 0%, #38bdf8 50%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      line-height: 1.15;
+    }
+    header .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+    header .dl-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+    }
+    .dl-btn.primary {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
+    }
+    .dl-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.4);
+    }
+    .dl-btn.secondary {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .dl-btn.secondary:hover {
+      background: rgba(255,255,255,0.1);
+      transform: translateY(-2px);
+    }
+
+    /* Progress indicator */
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      margin-bottom: 48px;
+      padding: 0 4px;
+    }
+    .progress-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      position: relative;
+    }
+    .progress-step::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: calc(50% + 22px);
+      right: calc(-50% + 22px);
+      height: 2px;
+      background: rgba(255,255,255,0.06);
+    }
+    .progress-step:last-child::after { display: none; }
+    .progress-step .circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+      transition: var(--transition);
+    }
+    .progress-step.active .circle {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(56,189,248,0.3);
+    }
+    .progress-step .label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .progress-step.active .label { color: var(--accent); }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.16);
+    }
+
+    .step-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      transition: border-color var(--transition);
+    }
+    .step-card:hover {
+      border-color: rgba(56, 189, 248, 0.16);
+    }
+    .step-card .step-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .step-card .step-number {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #fff;
+    }
+    .step-card .step-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .step-card .step-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .step-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 18px 0 8px;
+      color: var(--accent);
+    }
+    .step-card p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .step-card ol, .step-card ul {
+      padding-left: 22px;
+      margin: 10px 0;
+    }
+    .step-card li {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+    .step-card li strong { color: var(--text); }
+
+    /* Code blocks */
+    .code-block {
+      position: relative;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-sm);
+      margin: 12px 0;
+      overflow: hidden;
+    }
+    .code-block .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(0,0,0,0.2);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .code-block .code-header span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+    .copy-btn {
+      background: rgba(255,255,255,0.06);
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .copy-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: var(--text);
+    }
+    .copy-btn.copied {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .code-block pre {
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+      margin: 0;
+    }
+    .code-block pre .ok { color: var(--green); }
+    .code-block pre .err { color: var(--red); }
+    .code-block pre .hl { color: var(--yellow); }
+    .code-block pre .dim { color: var(--text-muted); }
+
+    .warn-box {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      margin: 14px 0;
+    }
+    .warn-box.danger {
+      background: var(--red-bg);
+      border-left: 4px solid var(--red);
+    }
+    .warn-box.info {
+      background: rgba(56, 189, 248, 0.06);
+      border-left: 4px solid var(--accent);
+    }
+    .warn-box.success {
+      background: var(--green-bg);
+      border-left: 4px solid var(--green);
+    }
+    .warn-box.warning {
+      background: var(--yellow-bg);
+      border-left: 4px solid var(--yellow);
+    }
+    .warn-box .icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+    .warn-box .content { flex: 1; }
+    .warn-box .content p { font-size: 0.9rem; margin: 0; }
+    .warn-box.danger .content p { color: var(--red); }
+    .warn-box.info .content p { color: var(--accent); }
+    .warn-box.success .content p { color: var(--green); }
+    .warn-box.warning .content p { color: var(--yellow); }
+    .warn-box .content strong { color: inherit; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .tag.green { background: var(--green-bg); color: var(--green); }
+    .tag.red { background: var(--red-bg); color: var(--red); }
+    .tag.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .tag.blue { background: rgba(56, 189, 248, 0.12); color: var(--accent); }
+    .tag.purple { background: rgba(167, 139, 250, 0.12); color: #a78bfa; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 700px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 1100px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .full-width { grid-column: 1 / -1; }
+
+    /* Slot display */
+    .slot-display {
+      display: flex;
+      gap: 24px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+    .slot-card {
+      flex: 1;
+      min-width: 200px;
+      padding: 24px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      border: 2px solid;
+    }
+    .slot-card.pass {
+      border-color: rgba(74, 222, 128, 0.3);
+      background: rgba(74, 222, 128, 0.04);
+    }
+    .slot-card.fail {
+      border-color: rgba(248, 113, 113, 0.3);
+      background: rgba(248, 113, 113, 0.04);
+    }
+    .slot-card .s-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .slot-card .s-value {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+    .slot-card.pass .s-value { color: var(--green); }
+    .slot-card.fail .s-value { color: var(--red); }
+    .slot-card .s-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 12px 0;
+    }
+    table thead th {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    table tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--text-secondary);
+    }
+    table tbody tr:hover td {
+      background: rgba(255,255,255,0.02);
+    }
+    table a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    table a:hover { text-decoration: underline; }
+
+    /* Troubleshooting */
+    .trouble-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 800px) { .trouble-grid { grid-template-columns: 1fr; } }
+    .trouble-item {
+      background: rgba(0,0,0,0.15);
+      border-radius: var(--radius-sm);
+      padding: 20px 24px;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .trouble-item h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .trouble-item .cause {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .trouble-item ul { padding-left: 18px; list-style: none; }
+    .trouble-item ul li {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+      position: relative;
+      padding-left: 4px;
+    }
+
+    /* Expected outcome box */
+    .outcome {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.04);
+      border: 1px solid rgba(56, 189, 248, 0.08);
+      margin: 12px 0;
+    }
+    .outcome .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .outcome .content p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+    .outcome .content strong { color: var(--accent); }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      margin: 24px 0;
+    }
+
+    h2.section-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2.section-title .icon { font-size: 1.3rem; }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      header h1 { font-size: 2rem; }
+      .card, .step-card { padding: 20px; }
+      .progress-bar { overflow-x: auto; gap: 4px; }
+      .progress-step .label { font-size: 0.6rem; }
+    }
+
+    /* ===== Shared site additions (added in redesign) ===== */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: 16px; top: -48px; z-index: 100;
+      background: var(--accent); color: #06121f; font-weight: 700;
+      padding: 10px 18px; border-radius: 0 0 10px 10px; text-decoration: none;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus { top: 0; }
+    .site-nav {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px; padding: 12px 16px; margin: 0 -32px 8px;
+      background: rgba(8, 11, 18, 0.92); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .site-nav .brand {
+      font-weight: 800; color: var(--text); text-decoration: none;
+      margin-right: 10px; font-size: 0.92rem; letter-spacing: -0.01em;
+    }
+    .site-nav a.nav-link {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem;
+      font-weight: 600; padding: 7px 13px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.06); transition: var(--transition);
+    }
+    .site-nav a.nav-link:hover { color: var(--accent); border-color: var(--accent); }
+    .site-nav a.nav-link[aria-current="page"] {
+      color: #fff; background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      border-color: transparent;
+    }
+    .site-footer {
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      margin-top: 40px; padding: 24px 16px 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .site-footer a { color: var(--accent); text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* Numbered step-pill navigation */
+    .step-pills {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 0 0 40px; padding: 0; list-style: none;
+    }
+    .step-pills a {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 0.82rem; font-weight: 600;
+      padding: 7px 14px 7px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      transition: var(--transition);
+    }
+    .step-pills a:hover { color: var(--accent); border-color: var(--accent); }
+    .step-pills .n {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(56,189,248,0.15); color: var(--accent);
+      font-size: 0.72rem; font-weight: 800;
+    }
+    .step-pills a:hover .n { background: var(--accent); color: #06121f; }
+
+    /* Spec card on phone pages */
+    .spec-card {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin: 0 0 28px;
+    }
+    .spec-card .spec {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); padding: 16px 18px;
+    }
+    .spec-card .spec .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+    .spec-card .spec .v { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+    .spec-card .spec .d { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    .dl-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
+    .dl-btn.disabled { opacity: 0.45; pointer-events: none; }
+    .unverified {
+      display: inline-block; padding: 2px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700;
+      background: var(--yellow-bg); color: var(--yellow);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    section[id], .step-card[id], .card[id] { scroll-margin-top: 84px; }
+
+    /* Hub guide/explorer cards */
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    a.guide-card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 24px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    a.guide-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .guide-card .phone { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+    .guide-card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+    .guide-card .go { color: var(--accent); font-weight: 700; font-size: 0.88rem; margin-top: 12px; display: block; }
+    .guide-card .meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; display: block; }
+
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 4px; justify-content: center; }
+    .toc a {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--card-border);
+      background: var(--surface); transition: var(--transition);
+    }
+    .toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+    .steps-list { list-style: none; margin-left: 0; padding-left: 0; counter-reset: step; }
+    .steps-list li {
+      counter-increment: step; position: relative;
+      background: rgba(255,255,255,0.02); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); padding: 14px 18px 14px 58px; margin-bottom: 10px;
+      font-size: 0.93rem; color: var(--text-secondary);
+    }
+    .steps-list li::before {
+      content: counter(step); position: absolute; left: 14px; top: 14px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.4);
+      color: var(--accent); font-weight: 700; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .steps-list li strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+    .table-wrap { overflow-x: auto; }
+    .card ul, .card ol { color: var(--text-secondary); }
+    .card > ul, .card > ol { margin: 8px 0 8px 22px; }
+    .card li { margin-bottom: 6px; font-size: 0.94rem; }
+    .card p { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 10px; }
+    .card p strong, .card li strong { color: var(--text); }
+
+    @media (max-width: 768px) {
+      .site-nav { margin: 0 -16px 8px; padding: 10px 12px; }
+      .site-nav .brand { width: 100%; text-align: center; margin: 0 0 6px; }
+      .step-pills a { font-size: 0.76rem; padding: 6px 11px 6px 7px; }
+      .steps-list li { padding-left: 52px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      a.guide-card:hover { transform: none; }
+    }
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="container">
+  <nav class="site-nav" aria-label="Site"><a class="brand" href="index.html">Bootloader Unlock Guides</a><a class="nav-link" href="index.html">Home</a><a class="nav-link" href="gt-neo-3.html">Realme GT Neo 3 Guide</a><a class="nav-link" href="realme-c71.html">Realme C71 Guide</a><a class="nav-link" href="xiaomi-poco.html">Xiaomi / POCO (HyperOS) Guide</a><a class="nav-link" href="rooting.html">Rooting</a><a class="nav-link" href="hiding-root.html" aria-current="page">Hiding Root</a></nav>
+  <header>
+    <div class="badge-row">
+      <span>🕵️ Hiding Root</span>
+      <span>🎭 DenyList · ZygiskNext · TrickyStore</span>
+      <span>✅ Dec 2026 — verified sources</span>
+    </div>
+    <h1>Hiding Root</h1>
+    <p class="subtitle">How the hiding layers actually work in 2026, which settings must never be combined, and why BASIC usually / DEVICE sometimes / STRONG not honestly is the realistic ceiling.</p>
+    <div class="dl-group">
+      <a class="dl-btn primary" href="https://github.com/Dr-TSNG/ZygiskNext/releases" target="_blank" rel="noopener">⬇ ZygiskNext (Official Releases)</a>
+      <a class="dl-btn secondary" href="https://github.com/5ec1cff/TrickyStore/releases" target="_blank" rel="noopener">⬇ TrickyStore (Official Releases)</a>
+      <a class="dl-btn secondary" href="https://github.com/osm0sis/PlayIntegrityFork" target="_blank" rel="noopener">⬇ PlayIntegrityFork (Official)</a>
+    </div>
+  </header>
+
+  <ol class="step-pills" aria-label="On this page">
+    <li><a href="#mechanisms"><span class="n">1</span>Mechanisms</a></li>
+    <li><a href="#zygisk-layer"><span class="n">2</span>Zygisk Layer</a></li>
+    <li><a href="#conflicts"><span class="n">3</span>Conflicts</a></li>
+    <li><a href="#integrity"><span class="n">4</span>Integrity</a></li>
+    <li><a href="#setup"><span class="n">5</span>Setup Outlines</a></li>
+    <li><a href="#per-app"><span class="n">6</span>Per-App Reality</a></li>
+    <li><a href="#risks"><span class="n">7</span>Risks</a></li>
+    <li><a href="#source-repos"><span class="n">8</span>Source Repos</a></li>
+  </ol>
+
+  <main id="main">
+    <div class="warn-box danger">
+      <span class="icon">⚠️</span>
+      <div class="content"><p><strong>First, unlearn the old picture:</strong> the root managers themselves no longer claim to hide root. Magisk's official FAQ says plainly, <em>"Magisk no longer handles root hiding"</em> — hiding is now third-party module territory, layered on top of each manager's baseline isolation mechanism. This page explains those layers honestly, with official-repo links only. <strong>No keybox sources, no mirror-site module ZIPs, no "permanent fix" promises — ever.</strong></p></div>
+    </div>
+
+    <div class="card" id="mechanisms">
+      <h2 class="section-title"><span class="icon">🎭</span> 1 · The Official Baseline Mechanisms</h2>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Layer</th><th>What it reverts for listed apps</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Magisk DenyList (enforced)</strong></td><td>Magisk undoes its own changes in listed processes: module mounts unmounted, Zygisk modules not loaded. CLI: <code>magisk --denylist ls|add|rm|enable|disable|status</code> (<a href="https://topjohnwu.github.io/Magisk/tools.html" target="_blank" rel="noopener">official tools doc</a>)</td><td>Simple baseline on its own; suits apps with light checks. Historically required Zygisk; a v28+ “enforce with Zygisk off” claim is <span class="unverified">Unverified</span> at primary-source level (<code>webview_zygote</code> as unmount target is changelog-confirmed).</td></tr>
+          <tr><td><strong>Magisk DenyList (not enforced)</strong></td><td>Nothing by Magisk itself — the list becomes a <em>target list</em> read by a hiding module (e.g. Shamiko/ZygiskNext §2)</td><td>Leaving enforcement ON in this mode is the classic misconfiguration: Magisk unmounts Zygisk before the module can run.</td></tr>
+          <tr><td><strong>KernelSU “Umount modules”</strong></td><td>Unloads OverlayFS module mounts in that app's view (App Profile → Non-root profile), so it sees stock files. Kernel 5.10+ unloads natively; below that needs a <code>path_umount</code> backport.</td><td>Global “Umount modules by default” (on by default) = whitelist strategy, or default-off + per-app opt-ins. Community shorthand “Hide Unmount” is not the UI wording.</td></tr>
+          <tr><td><strong>APatch “Exclude Modifications”</strong></td><td>Excluded apps don't see module modifications — largely by telling a ZygiskNext-family handler which apps to umount for (redesigned in APatch 10763; root-granted apps can't be excluded)</td><td>APatch's own docs are self-described as incomplete — read the labels in <em>your</em> installed manager. <span class="unverified">Exact current UI being verified</span></td></tr>
+          <tr><td><strong>Manager-app hiding</strong></td><td colspan="2"><strong>Removed.</strong> Magisk v31.1 removed app repackaging/stub management (“truly hiding an installed package … is nearly technically impossible” — <a href="https://github.com/topjohnwu/Magisk/releases/tag/v31.1" target="_blank" rel="noopener">official v31.1 notes</a>); APatch 10763 removed its hide-manager feature. On v31.x the official replacement is: pre-grant superuser policies, configure modules, then simply uninstall the Magisk app.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Which apps belong on the list?</strong> Any app + <em>all its processes</em> (tick every sub-process — a missed one is the most common reason a bank app still detects root). There is no official list to copy; add apps that have shown a root refusal. Treat fixed “copy this exact list” pages as outdated the moment an app updates.</p>
+    </div>
+
+    <div class="card" id="zygisk-layer">
+      <h2 class="section-title"><span class="icon">🧩</span> 2 · The Zygisk Spoofing Layer</h2>
+      <p>Zygisk loads modules into app processes at start (via the zygote) — and is itself a trace. KernelSU/APatch ship no Zygisk, hence standalone implementations:</p>
+      <ul>
+        <li><strong>ZygiskNext</strong> (Dr-TSNG) — <a href="https://github.com/Dr-TSNG/ZygiskNext" target="_blank" rel="noopener">official repo</a> · <a href="https://github.com/Dr-TSNG/ZygiskNext/releases" target="_blank" rel="noopener">releases</a>. Standalone Zygisk for KernelSU/APatch and a replacement for Magisk's built-in Zygisk. Requirements: single root implementation only; KernelSU ≥10940 (manager ≥11575); Magisk ≥26402 with <strong>built-in Zygisk OFF</strong>. Since <strong>v1.3.0</strong> it integrates most of Shamiko's functionality with an “Unmount only” denylist mode (modules inject, mount changes reverted for listed apps), a built-in module linker, and WebUI/CLI control. Latest found Dec 2026: 1.5.3 line, actively maintained. <strong>Closed-source since v4-0.9.2</strong> (all rights reserved — never mirror the ZIP; verify the SHA-256 printed in the release notes).</li>
+        <li><strong>Shamiko</strong> (LSPosed) — <a href="https://github.com/LSPosed/LSPosed.github.io/releases" target="_blank" rel="noopener">official LSPosed releases</a>. Hides Magisk root, Zygisk itself and other Zygisk modules from DenyListed apps, but <strong>requires DenyList enforcement OFF</strong>. Last release <strong>1.2.5 (Jun 2025)</strong>; functionality absorbed into ZygiskNext 1.3.0, and Shamiko “will not be loaded” alongside it. Present Shamiko as <em>legacy/unmaintained by 2026</em>, not the current recommended path. A formal discontinuation announcement was not located — <span class="unverified">Unverified</span>.</li>
+        <li><strong>ReZygisk</strong> (PerformanC) — <a href="https://github.com/PerformanC/ReZygisk" target="_blank" rel="noopener">official repo</a>. Open-source C rewrite fork of ZygiskNext providing the Zygisk API for KernelSU/APatch/Magisk; exists precisely because ZygiskNext is closed-source root code you cannot audit. Use the <code>release</code> build; Magisk users must disable built-in Zygisk. Younger and less documented than ZygiskNext — identical toggles are not promised.</li>
+        <li><strong>NeoZygisk</strong> — listed alongside ZygiskNext/ReZygisk as an acceptable Zygisk provider in PlayIntegrityFork's official README; its hiding efficacy is <span class="unverified">Unverified</span> beyond that listing.</li>
+      </ul>
+      <p>Closed-source ≠ safe by reputation: Shamiko, ZygiskNext and TrickyStore are closed-source root-level code. Read each project's licence/closure status next to its download link and choose with eyes open.</p>
+    </div>
+
+    <div class="card" id="conflicts">
+      <h2 class="section-title"><span class="icon">🚫</span> 3 · Conflict Matrix — Settings That Must Not Be Combined</h2>
+      <p>The single most reported failure mode is stacking layers with contradictory enforcement settings:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Your stack</th><th>Enforce DenyList</th><th>Who hides</th></tr></thead>
+        <tbody>
+          <tr><td>Magisk built-in Zygisk only</td><td><strong>ON</strong></td><td>Magisk (mount revert; no Zygisk in listed apps)</td></tr>
+          <tr><td>Magisk built-in Zygisk + Shamiko</td><td><strong>OFF</strong> (list populated)</td><td>Shamiko reads the list — enforcement ON unmounts Zygisk before Shamiko loads, silently doing nothing</td></tr>
+          <tr><td>Magisk + ZygiskNext (built-in Zygisk OFF)</td><td>Use <strong>ZygiskNext's own</strong> DenyList mode (WebUI)</td><td>ZygiskNext (most Shamiko functions since 1.3.0)</td></tr>
+          <tr><td>KernelSU / APatch + ZygiskNext/ReZygisk</td><td>N/A (no Magisk toggle)</td><td>Umount modules / Exclude Modifications + handler's mode</td></tr>
+          <tr><td>Any stack + Play Integrity module</td><td><strong>GMS must NOT be on an <em>enforced</em> list</strong></td><td>Integrity module hooks only GMS DroidGuard; enforced GMS breaks the attestation it tries to fix</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ul>
+        <li><strong>Enforce ON + Shamiko</strong> → Shamiko never loads; hiding silently does nothing.</li>
+        <li><strong>Magisk built-in Zygisk ON + ZygiskNext/ReZygisk</strong> → the two Zygisks conflict; built-in must be OFF.</li>
+        <li><strong>Shamiko + ZygiskNext together</strong> → pointless: Shamiko “will not be loaded”.</li>
+        <li><strong>Two Play Integrity modules at once</strong> → they share the same module folder; install only one.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="integrity">
+      <h2 class="section-title"><span class="icon">🛡️</span> 4 · Play Integrity in 2026 — What Modules Can and Cannot Do</h2>
+      <p><strong>History:</strong> the original Play Integrity Fix by chiteroman was taken offline in mid-2025 (reported deleted 14 Jun 2025) and is not online in Dec 2026 — any site linking “the official PIF ZIP” is out of date. Two maintained lineages remain:</p>
+      <ul>
+        <li><strong><a href="https://github.com/osm0sis/PlayIntegrityFork" target="_blank" rel="noopener">PlayIntegrityFork</a> (osm0sis)</strong> — targets <code>MEETS_DEVICE_INTEGRITY</code> on the pre-Android-13 legacy check; on Android 13+ it still helps pass checks in Google Wallet / Google Messages RCS. Spoofs only to GMS DroidGuard. Needs Magisk Zygisk (Enforce DenyList ON unless Shamiko-class modules are also used) or KernelSU/APatch + ZygiskNext/ReZygisk/NeoZygisk.</li>
+        <li><strong><a href="https://github.com/KOWX712/PlayIntegrityFix" target="_blank" rel="noopener">PlayIntegrityFix inject-s</a> (KOWX712)</strong> — “Not made to hide root… It only serves to pass Device verdict and certify your device.” Options such as <code>spoofBuild</code>/<code>spoofProvider</code> (enable when <em>not</em> using TrickyStore). Its README admits Google has patched the legacy <code>spoofVendingSdk</code> trick — the old fingerprint-spoof route to DEVICE is progressively dead even where the legacy check runs.</li>
+      </ul>
+      <p><strong>TrickyStore</strong> (<a href="https://github.com/5ec1cff/TrickyStore" target="_blank" rel="noopener">official repo</a> · <a href="https://github.com/5ec1cff/TrickyStore/releases" target="_blank" rel="noopener">releases</a>) — intercepts the keystore attestation response and replaces/re-signs the certificate chain (leaf-cert “hack” mode by default, or generated-key fallback on TEE-broken devices). For more than DEVICE it optionally uses a <code>keybox.xml</code> at <code>/data/adb/tricky_store/keybox.xml</code>: a leaked factory-provisioned OEM attestation key. <strong>This site does not supply, link, or describe how to obtain keybox material.</strong> Google stated (3 Dec 2024) it will adjust verdicts on detected key compromise; revoked leaves fail via Google's CRL (<code>android.googleapis.com/attestation/status</code>) and/or server-side rejection — “not in the CRL” is a signal, not a guarantee. Closed-source since 1.1.0.</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Verdict (Android 13+)</th><th>Honest position unlocked/rooted</th></tr></thead>
+        <tbody>
+          <tr><td><code>MEETS_BASIC_INTEGRITY</code></td><td><strong>Usually achievable</strong> — Google's FAQ keeps rooted devices eligible “so long as key attestation is present”.</td></tr>
+          <tr><td><code>MEETS_DEVICE_INTEGRITY</code></td><td><strong>Not honestly achievable</strong> unlocked (hardware proof of locked verified boot required). Temporarily <em>presentable</em> only via TrickyStore + an unrevoked leaked keybox — revocable at Google's discretion, no warning.</td></tr>
+          <tr><td><code>MEETS_STRONG_INTEGRITY</code></td><td><strong>Generally not honestly achievable.</strong> “STRONG ✓” screenshot claims conflict with Google's hardware-backed design, are transient by construction, and are <span class="unverified">Unverified</span>.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Plain-language bottom line: <strong>BASIC usually, DEVICE sometimes-and-temporarily (keybox-dependent), STRONG generally not honestly — anyone selling permanence is selling you a countdown.</strong></p>
+    </div>
+
+    <div class="card" id="setup">
+      <h2 class="section-title"><span class="icon">🧭</span> 5 · Setup Outlines (Official-Docs Shape)</h2>
+      <p>Before any of these: back up; keep the exact stock/patched <code>boot</code>/<code>init_boot</code> image for your model; install <strong>one layer at a time</strong> and reboot/test after each. Download <strong>only</strong> from official repos — root-privileged ZIPs from mirror sites, Telegram dumps and video descriptions are a known malware surface. Verify SHA-256 hashes where releases publish them.</p>
+      <h3>5a · Magisk + DenyList (enforced) alone — the baseline</h3>
+      <ol>
+        <li>Root with current Magisk (official repo), patching the partition that holds the ramdisk from your exact stock firmware.</li>
+        <li>Magisk → Settings → enable <strong>Zygisk</strong> → reboot.</li>
+        <li>Settings → <strong>Configure DenyList</strong> → tick the target app <strong>and every process</strong>.</li>
+        <li>Settings → <strong>Enforce DenyList ON</strong> → reboot. (v31.x: no “Hide the Magisk app” step — see §1.)</li>
+        <li>Test the app. Expect passes only where its own checks are light; don't add GMS to this enforced list if you later add an integrity module.</li>
+      </ol>
+      <h3>5b · Magisk + DenyList (not enforced) + Shamiko — legacy stack</h3>
+      <ol>
+        <li>As 5a steps 1–2. Populate Configure DenyList (all processes), leave <strong>Enforce DenyList OFF</strong>.</li>
+        <li>Install Shamiko only from the <a href="https://github.com/LSPosed/LSPosed.github.io/releases" target="_blank" rel="noopener">official LSPosed releases</a> → reboot.</li>
+        <li>2026 caveat: Shamiko is unmaintained since 1.2.5 (Jun 2025) — for new setups prefer 5c. Whitelist mode (<code>/data/adb/shamiko/whitelist</code>) is a testing feature with real performance cost; leave it alone.</li>
+      </ol>
+      <h3>5c · ZygiskNext replacing built-in Zygisk (Magisk / KernelSU / APatch)</h3>
+      <ol>
+        <li>Check prerequisites (official README): single root implementation; Magisk ≥26402 with <strong>built-in Zygisk OFF</strong>, or KernelSU ≥10940 / manager ≥11575.</li>
+        <li>Download only from <a href="https://github.com/Dr-TSNG/ZygiskNext/releases" target="_blank" rel="noopener">official releases</a>; compare SHA-256 → flash via manager Modules → reboot.</li>
+        <li>WebUI: pick the DenyList mode — <strong>“Unmount only”</strong> (Shamiko-successor mode) or enforce, per the §3 matrix. (Open-source alternative: ReZygisk <code>release</code> build, built-in Zygisk off.)</li>
+        <li>KernelSU/APatch: pair with the manager-side toggle (5d). Test one app at a time.</li>
+      </ol>
+      <h3>5d · KernelSU Umount modules / APatch Exclude Modifications</h3>
+      <ol>
+        <li><strong>KernelSU:</strong> confirm kernel 5.10+ (or <code>path_umount</code> backport — below that the toggle does nothing at this layer). Pick one global strategy: default-on with per-app opt-outs, or default-off with per-app opt-ins. SuperUser → app → App Profile → set <strong>Umount modules</strong> → reboot → test. Never grant the banking app root “to test”.</li>
+        <li><strong>APatch:</strong> current release; SuperUser → app → <strong>Exclude Modifications</strong>; install a handler (NeoZygisk/ReZygisk, or ZygiskNext “umount only”) from its official repo. Read labels in your installed manager.</li>
+      </ol>
+      <h3>5e · TrickyStore — concept only</h3>
+      <ol>
+        <li>Needs a working Zygisk provider (5c). Flash from <a href="https://github.com/5ec1cff/TrickyStore/releases" target="_blank" rel="noopener">official releases</a> → reboot.</li>
+        <li>Understand the modes first: leaf-hack (default) vs generate-key fallback (TEE-broken); <code>target.txt</code> decides which packages get attestation modification — do <strong>not</strong> add biometric/settings system packages.</li>
+        <li>The keybox step stops here by design: this site does not source key material. Without an unrevoked keybox, expect BASIC at best on Android 13+ — plan around that;</li>
+        <li>pair with only one integrity approach (PIF forks document their TrickyStore interaction, e.g. <code>spoofProvider</code> on only when <em>not</em> using TrickyStore); re-test after days/weeks — today's pass proves nothing about next month.</li>
+      </ol>
+    </div>
+
+    <div class="card" id="per-app">
+      <h2 class="section-title"><span class="icon">📱</span> 6 · Per-App Reality Check</h2>
+      <p>Failures come in two layers: <strong>(a)</strong> the app's own local root checks (paths, mounts, manager package, props — what §1/§2 hiding addresses) and <strong>(b)</strong> a server-side Play Integrity requirement (DEVICE/STRONG — hardware-gated, §4). A DenyList tick sometimes fixes (a); nothing honestly fixes (b) while unlocked.</p>
+      <ul>
+        <li><strong>Banking / finance:</strong> tend to pass where the bank relies on local checks and the stack matches §3; fail where DEVICE/STRONG is required server-side or detection runs below umount level. Bank pass/fail tables rot within weeks — app updates add processes/checks, so “worked last month” failing today usually means the <em>app</em> changed. Change one thing at a time. Per-bank claims are <span class="unverified">Unverified</span> as durable facts.</li>
+        <li><strong>Google Wallet tap-to-pay:</strong> Google's own help page lists rooted / custom-ROM / unlocked-bootloader phones as phones Wallet “doesn't run on”. Any apparent success is a revocable spoof (§4) — carry a physical card.</li>
+        <li><strong>WhatsApp:</strong> version-specific login-time flagging of unofficial/modified environments is reported (2025–2026); whether a given build blocks a given device must be checked per version. <span class="unverified">Unverified as a blanket rule</span> — and account-ban risk is real without any precise published trigger.</li>
+        <li><strong>Netflix / Widevine:</strong> separate from Play Integrity. Unlocking commonly downgrades L1→L3 (SD only); permanence varies by model (Pixels reported to lose L1 particularly often). Check your exact model's Widevine status <em>before</em> unlocking; no module honestly “restores L1”.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="risks">
+      <h2 class="section-title"><span class="icon">⚖️</span> 7 · Risks — Bootloops, Detection, Accounts, Arms Race</h2>
+      <ul>
+        <li><strong>Bootloops:</strong> mismatched modules, wrong Zygisk provider, or contradictory enforcement (§3) can stop boot finishing. Magisk has official automatic Safe Mode (two failed boots → modules disabled) and <code>magisk --remove-modules</code> over ADB (<a href="https://topjohnwu.github.io/Magisk/faq.html" target="_blank" rel="noopener">official FAQ</a>); KernelSU/APatch flows are device-specific (<span class="unverified">Unverified</span> as one procedure). The universal fallback is restoring your exact stock/known-good patched image — keep it before you need it. Worst case (no fastboot, anti-rollback mistakes) needs signed service tooling you typically don't legitimately have.</li>
+        <li><strong>Permanent detection:</strong> hiding from an <em>app</em> does not make the phone look unaltered to the manufacturer or Google. Samsung Knox trips by e-fuse forever; Sony states DRM keys cannot be restored after unlock; warranty treatment varies by country/manufacturer — never promise “relock = warranty restored”.</li>
+        <li><strong>Terms &amp; accounts:</strong> Wallet is officially unsupported on rooted/unlocked phones; banks may restrict/lock accounts that detect root (consequences bank-specific, <span class="unverified">Unverified</span> in general); WhatsApp/Meta login blocks and bans are account-level and unappealable via modules. The downside concentrates on the reader, not module authors — keep an unrooted fallback device for money.</li>
+        <li><strong>Arms race, by design:</strong> (1) DEVICE/STRONG now rest on hardware-signed boot state, shrinking spoofing to BASIC; (2) leaked keyboxes are finite and revocable (CRL + server-side rejection); (3) apps re-check locally <em>and</em> server-side with every update; (4) maintainer churn is normal (original PIF deleted Jun 2025, Shamiko silent since Jun 2025, Magisk removing app-hiding as “nearly technically impossible”); (5) closed-source root modules concentrate trust.</li>
+      </ul>
+      <div class="warn-box info">
+        <span class="icon">ℹ️</span>
+        <div class="content"><p><strong>Guides-site standard (and ours):</strong> date every claim, version every stack, link only official repos, print revocation warnings next to any integrity instruction — and never use the words “permanent”, “undetectable”, or “bypass guaranteed”. See also the <a href="rooting.html#integrity">Rooting page → Play Integrity Reality</a>.</p></div>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-muted);">Official repos index: <a href="https://github.com/topjohnwu/Magisk" target="_blank" rel="noopener">Magisk</a> · <a href="https://github.com/tiann/KernelSU" target="_blank" rel="noopener">KernelSU</a> (<a href="https://kernelsu.org/guide/app-profile.html" target="_blank" rel="noopener">App Profile docs</a>) · <a href="https://github.com/bmax121/APatch" target="_blank" rel="noopener">APatch</a> · <a href="https://github.com/LSPosed/LSPosed.github.io/releases" target="_blank" rel="noopener">Shamiko (LSPosed)</a> · <a href="https://github.com/Dr-TSNG/ZygiskNext" target="_blank" rel="noopener">ZygiskNext</a> · <a href="https://github.com/PerformanC/ReZygisk" target="_blank" rel="noopener">ReZygisk</a> · <a href="https://github.com/5ec1cff/TrickyStore" target="_blank" rel="noopener">TrickyStore</a> · <a href="https://github.com/osm0sis/PlayIntegrityFork" target="_blank" rel="noopener">PlayIntegrityFork</a> · <a href="https://github.com/KOWX712/PlayIntegrityFix" target="_blank" rel="noopener">PlayIntegrityFix</a> · Google: <a href="https://developer.android.com/google/play/integrity/verdicts" target="_blank" rel="noopener">verdicts</a>, <a href="https://developer.android.com/google/play/integrity/improvements" target="_blank" rel="noopener">improvements</a>, <a href="https://support.google.com/wallet/answer/12200245" target="_blank" rel="noopener">Wallet help</a>.</p>
+    </div>
+
+    <div class="card" id="source-repos">
+      <h2 class="section-title"><span class="icon">🐙</span> Source Repos — Hiding &amp; Integrity Projects</h2>
+      <p>Verified on GitHub 2026-12-11. Stars/last-push are that day's snapshot. <strong>Closed-source root code is called out next to its link</strong> — read it before trusting any ZIP. Link releases only; never mirror module ZIPs, and never link keybox material.</p>
+      <ul>
+        <li><a href="https://github.com/Dr-TSNG/ZygiskNext" target="_blank" rel="noopener">Dr-TSNG/ZygiskNext</a> — <em>no license reported</em> · 11419 stars · last push 2026-11-08. <span class="tag red">Closed-source since v4-0.9.2</span> Standalone Zygisk for KernelSU/APatch and Shamiko successor — use its <a href="https://github.com/Dr-TSNG/ZygiskNext/releases" target="_blank" rel="noopener">releases page</a> only.</li>
+        <li><a href="https://github.com/PerformanC/ReZygisk" target="_blank" rel="noopener">PerformanC/ReZygisk</a> — AGPL-3.0 · 4224 stars · last push 2026-12-11. Open-source Zygisk alternative — the auditable contrast to closed-source ZygiskNext.</li>
+        <li><a href="https://github.com/JingMatrix/NeoZygisk" target="_blank" rel="noopener">JingMatrix/NeoZygisk</a> — GPL-3.0 · 2723 stars · last push 2026-11-10. ptrace-based open-source Zygisk provider (also listed in PlayIntegrityFork's README).</li>
+        <li><strong>Shamiko</strong> — releases live on <a href="https://github.com/LSPosed/LSPosed.github.io/releases" target="_blank" rel="noopener">LSPosed/LSPosed.github.io releases</a> (closed-source, no license reported). Latest verified release is <strong>Shamiko 1.2.5 (shamiko-414, 2025-06-18)</strong> with no newer release — present it as <strong>legacy/unmaintained</strong>, its functionality absorbed into ZygiskNext 1.3.0. (The LSPosed framework source itself is <a href="https://github.com/LSPosed/LSPosed" target="_blank" rel="noopener">LSPosed/LSPosed</a> — GPL-3.0 · 25912 stars · last push 2026-10-14.)</li>
+        <li><a href="https://github.com/5ec1cff/TrickyStore" target="_blank" rel="noopener">5ec1cff/TrickyStore</a> — <em>none reported</em> · 6550 stars · last push 2025-11-30. <span class="tag red">Closed-source since 1.1.0</span> Keystore-attestation module: link the repo/releases for the concept only — <strong>never</strong> keyboxes (see §4).</li>
+        <li><a href="https://github.com/osm0sis/PlayIntegrityFork" target="_blank" rel="noopener">osm0sis/PlayIntegrityFork</a> — GPL-3.0 · 4771 stars · last push 2026-12-05. Maintained Play Integrity Fix fork (of the original).</li>
+        <li><a href="https://github.com/KOWX712/PlayIntegrityFix" target="_blank" rel="noopener">KOWX712/PlayIntegrityFix</a> — GPL-3.0 · 4304 stars · last push 2026-12-11. Maintained PIF fork (<code>inject-s</code> line). <strong>Use only one PIF fork at a time</strong> — the two share a module folder; neither is “the” permanent fix.</li>
+      </ul>
+      <div class="warn-box warning" style="margin-top:14px;">
+        <span class="icon">ℹ️</span>
+        <div class="content"><p><strong>Gone / historical — do not link as current:</strong> the original <code>chiteroman/PlayIntegrityFix</code> no longer resolves on GitHub (deleted) — any “official PIF ZIP” link to it is dead; no verified <code>PlayIntegrityFix-NEXT</code> repo was found. Historical only: <a href="https://github.com/kdrag0n/safetynet-fix" target="_blank" rel="noopener">kdrag0n/safetynet-fix</a> (MIT · last push 2023-06-22) — SafetyNet is dead, kept as ancestry.</p></div>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer"><p>Educational guides for modifying your own device. Provided as-is — unlocking carries brick, data-loss, and warranty risk. Always follow the guide for your exact model and build.</p><p><a href="index.html">Home</a> · <a href="gt-neo-3.html">Realme GT Neo 3</a> · <a href="realme-c71.html">Realme C71</a> · <a href="xiaomi-poco.html">Xiaomi / POCO (HyperOS)</a> · <a href="rooting.html">Rooting</a> · <a href="hiding-root.html">Hiding Root</a></p><p>Realme Bootloader Guides</p></footer>
+  </div>
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.textContent.replace(/<[^>]+>/g, '').trim();
+  const orig = btn.innerHTML;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+
+</body>
+</html>

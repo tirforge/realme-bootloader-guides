@@ -1,6 +1,8 @@
 # realme-bootloader-guides — documentation
 
-Bootloader unlock guides as a single-file static site: hub/how-to landing page (`index.html`), Realme GT Neo 3 guide (`gt-neo-3.html`), and all-phones notes (`NOTES.md`).
+Bootloader unlock guides as single-file static pages: hub (`index.html`),
+three phone guides (`gt-neo-3.html`, `realme-c71.html`, `xiaomi-poco.html`),
+`rooting.html`, `hiding-root.html`, plus all-phones deep notes (`NOTES.md`).
 
 | page | contents |
 |---|---|

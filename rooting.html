@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rooting — Magisk vs KernelSU vs APatch (2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #0f1420;
+      --card-bg: rgba(18, 25, 45, 0.75);
+      --card-border: rgba(56, 189, 248, 0.08);
+      --card-hover: rgba(56, 189, 248, 0.14);
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --accent2: #a78bfa;
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.1);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.1);
+      --yellow: #fbbf24;
+      --yellow-bg: rgba(251, 191, 36, 0.1);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Background effects */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 20% 50%, rgba(56,189,248,0.03) 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 20%, rgba(167,139,250,0.02) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 60px 0 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 48px;
+    }
+    header .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    header .badge-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 14px;
+      border-radius: 100px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    header h1 {
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #f1f5f9 0%, #38bdf8 50%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      line-height: 1.15;
+    }
+    header .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+    header .dl-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+    }
+    .dl-btn.primary {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
+    }
+    .dl-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.4);
+    }
+    .dl-btn.secondary {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .dl-btn.secondary:hover {
+      background: rgba(255,255,255,0.1);
+      transform: translateY(-2px);
+    }
+
+    /* Progress indicator */
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      margin-bottom: 48px;
+      padding: 0 4px;
+    }
+    .progress-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      position: relative;
+    }
+    .progress-step::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: calc(50% + 22px);
+      right: calc(-50% + 22px);
+      height: 2px;
+      background: rgba(255,255,255,0.06);
+    }
+    .progress-step:last-child::after { display: none; }
+    .progress-step .circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+      transition: var(--transition);
+    }
+    .progress-step.active .circle {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(56,189,248,0.3);
+    }
+    .progress-step .label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .progress-step.active .label { color: var(--accent); }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.16);
+    }
+
+    .step-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      transition: border-color var(--transition);
+    }
+    .step-card:hover {
+      border-color: rgba(56, 189, 248, 0.16);
+    }
+    .step-card .step-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .step-card .step-number {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #fff;
+    }
+    .step-card .step-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .step-card .step-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .step-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 18px 0 8px;
+      color: var(--accent);
+    }
+    .step-card p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .step-card ol, .step-card ul {
+      padding-left: 22px;
+      margin: 10px 0;
+    }
+    .step-card li {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+    .step-card li strong { color: var(--text); }
+
+    /* Code blocks */
+    .code-block {
+      position: relative;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-sm);
+      margin: 12px 0;
+      overflow: hidden;
+    }
+    .code-block .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(0,0,0,0.2);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .code-block .code-header span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+    .copy-btn {
+      background: rgba(255,255,255,0.06);
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .copy-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: var(--text);
+    }
+    .copy-btn.copied {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .code-block pre {
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+      margin: 0;
+    }
+    .code-block pre .ok { color: var(--green); }
+    .code-block pre .err { color: var(--red); }
+    .code-block pre .hl { color: var(--yellow); }
+    .code-block pre .dim { color: var(--text-muted); }
+
+    .warn-box {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      margin: 14px 0;
+    }
+    .warn-box.danger {
+      background: var(--red-bg);
+      border-left: 4px solid var(--red);
+    }
+    .warn-box.info {
+      background: rgba(56, 189, 248, 0.06);
+      border-left: 4px solid var(--accent);
+    }
+    .warn-box.success {
+      background: var(--green-bg);
+      border-left: 4px solid var(--green);
+    }
+    .warn-box.warning {
+      background: var(--yellow-bg);
+      border-left: 4px solid var(--yellow);
+    }
+    .warn-box .icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+    .warn-box .content { flex: 1; }
+    .warn-box .content p { font-size: 0.9rem; margin: 0; }
+    .warn-box.danger .content p { color: var(--red); }
+    .warn-box.info .content p { color: var(--accent); }
+    .warn-box.success .content p { color: var(--green); }
+    .warn-box.warning .content p { color: var(--yellow); }
+    .warn-box .content strong { color: inherit; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .tag.green { background: var(--green-bg); color: var(--green); }
+    .tag.red { background: var(--red-bg); color: var(--red); }
+    .tag.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .tag.blue { background: rgba(56, 189, 248, 0.12); color: var(--accent); }
+    .tag.purple { background: rgba(167, 139, 250, 0.12); color: #a78bfa; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 700px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 1100px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .full-width { grid-column: 1 / -1; }
+
+    /* Slot display */
+    .slot-display {
+      display: flex;
+      gap: 24px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+    .slot-card {
+      flex: 1;
+      min-width: 200px;
+      padding: 24px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      border: 2px solid;
+    }
+    .slot-card.pass {
+      border-color: rgba(74, 222, 128, 0.3);
+      background: rgba(74, 222, 128, 0.04);
+    }
+    .slot-card.fail {
+      border-color: rgba(248, 113, 113, 0.3);
+      background: rgba(248, 113, 113, 0.04);
+    }
+    .slot-card .s-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .slot-card .s-value {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+    .slot-card.pass .s-value { color: var(--green); }
+    .slot-card.fail .s-value { color: var(--red); }
+    .slot-card .s-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 12px 0;
+    }
+    table thead th {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    table tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--text-secondary);
+    }
+    table tbody tr:hover td {
+      background: rgba(255,255,255,0.02);
+    }
+    table a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    table a:hover { text-decoration: underline; }
+
+    /* Troubleshooting */
+    .trouble-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 800px) { .trouble-grid { grid-template-columns: 1fr; } }
+    .trouble-item {
+      background: rgba(0,0,0,0.15);
+      border-radius: var(--radius-sm);
+      padding: 20px 24px;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .trouble-item h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .trouble-item .cause {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .trouble-item ul { padding-left: 18px; list-style: none; }
+    .trouble-item ul li {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+      position: relative;
+      padding-left: 4px;
+    }
+
+    /* Expected outcome box */
+    .outcome {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.04);
+      border: 1px solid rgba(56, 189, 248, 0.08);
+      margin: 12px 0;
+    }
+    .outcome .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .outcome .content p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+    .outcome .content strong { color: var(--accent); }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      margin: 24px 0;
+    }
+
+    h2.section-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2.section-title .icon { font-size: 1.3rem; }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      header h1 { font-size: 2rem; }
+      .card, .step-card { padding: 20px; }
+      .progress-bar { overflow-x: auto; gap: 4px; }
+      .progress-step .label { font-size: 0.6rem; }
+    }
+
+    /* ===== Shared site additions (added in redesign) ===== */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: 16px; top: -48px; z-index: 100;
+      background: var(--accent); color: #06121f; font-weight: 700;
+      padding: 10px 18px; border-radius: 0 0 10px 10px; text-decoration: none;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus { top: 0; }
+    .site-nav {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px; padding: 12px 16px; margin: 0 -32px 8px;
+      background: rgba(8, 11, 18, 0.92); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .site-nav .brand {
+      font-weight: 800; color: var(--text); text-decoration: none;
+      margin-right: 10px; font-size: 0.92rem; letter-spacing: -0.01em;
+    }
+    .site-nav a.nav-link {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem;
+      font-weight: 600; padding: 7px 13px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.06); transition: var(--transition);
+    }
+    .site-nav a.nav-link:hover { color: var(--accent); border-color: var(--accent); }
+    .site-nav a.nav-link[aria-current="page"] {
+      color: #fff; background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      border-color: transparent;
+    }
+    .site-footer {
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      margin-top: 40px; padding: 24px 16px 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .site-footer a { color: var(--accent); text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* Numbered step-pill navigation */
+    .step-pills {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 0 0 40px; padding: 0; list-style: none;
+    }
+    .step-pills a {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 0.82rem; font-weight: 600;
+      padding: 7px 14px 7px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      transition: var(--transition);
+    }
+    .step-pills a:hover { color: var(--accent); border-color: var(--accent); }
+    .step-pills .n {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(56,189,248,0.15); color: var(--accent);
+      font-size: 0.72rem; font-weight: 800;
+    }
+    .step-pills a:hover .n { background: var(--accent); color: #06121f; }
+
+    /* Spec card on phone pages */
+    .spec-card {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin: 0 0 28px;
+    }
+    .spec-card .spec {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); padding: 16px 18px;
+    }
+    .spec-card .spec .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+    .spec-card .spec .v { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+    .spec-card .spec .d { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    .dl-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
+    .dl-btn.disabled { opacity: 0.45; pointer-events: none; }
+    .unverified {
+      display: inline-block; padding: 2px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700;
+      background: var(--yellow-bg); color: var(--yellow);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    section[id], .step-card[id], .card[id] { scroll-margin-top: 84px; }
+
+    /* Hub guide/explorer cards */
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    a.guide-card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 24px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    a.guide-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .guide-card .phone { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+    .guide-card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+    .guide-card .go { color: var(--accent); font-weight: 700; font-size: 0.88rem; margin-top: 12px; display: block; }
+    .guide-card .meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; display: block; }
+
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 4px; justify-content: center; }
+    .toc a {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--card-border);
+      background: var(--surface); transition: var(--transition);
+    }
+    .toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+    .steps-list { list-style: none; margin-left: 0; padding-left: 0; counter-reset: step; }
+    .steps-list li {
+      counter-increment: step; position: relative;
+      background: rgba(255,255,255,0.02); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); padding: 14px 18px 14px 58px; margin-bottom: 10px;
+      font-size: 0.93rem; color: var(--text-secondary);
+    }
+    .steps-list li::before {
+      content: counter(step); position: absolute; left: 14px; top: 14px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.4);
+      color: var(--accent); font-weight: 700; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .steps-list li strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+    .table-wrap { overflow-x: auto; }
+    .card ul, .card ol { color: var(--text-secondary); }
+    .card > ul, .card > ol { margin: 8px 0 8px 22px; }
+    .card li { margin-bottom: 6px; font-size: 0.94rem; }
+    .card p { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 10px; }
+    .card p strong, .card li strong { color: var(--text); }
+
+    @media (max-width: 768px) {
+      .site-nav { margin: 0 -16px 8px; padding: 10px 12px; }
+      .site-nav .brand { width: 100%; text-align: center; margin: 0 0 6px; }
+      .step-pills a { font-size: 0.76rem; padding: 6px 11px 6px 7px; }
+      .steps-list li { padding-left: 52px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      a.guide-card:hover { transform: none; }
+    }
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="container">
+  <nav class="site-nav" aria-label="Site"><a class="brand" href="index.html">Bootloader Unlock Guides</a><a class="nav-link" href="index.html">Home</a><a class="nav-link" href="gt-neo-3.html">Realme GT Neo 3 Guide</a><a class="nav-link" href="realme-c71.html">Realme C71 Guide</a><a class="nav-link" href="xiaomi-poco.html">Xiaomi / POCO (HyperOS) Guide</a><a class="nav-link" href="rooting.html" aria-current="page">Rooting</a><a class="nav-link" href="hiding-root.html">Hiding Root</a></nav>
+  <header>
+    <div class="badge-row">
+      <span>🌱 Rooting</span>
+      <span>🛡️ Magisk · KernelSU · APatch</span>
+      <span>✅ Dec 2026 status</span>
+    </div>
+    <h1>Rooting, Explained Honestly</h1>
+    <p class="subtitle">Which tool, which partition, and what Play Integrity actually does in 2026 — condensed from the Dec 2026 rooting-world research.</p>
+    <div class="dl-group">
+      <a class="dl-btn primary" href="https://github.com/topjohnwu/Magisk/releases/latest" target="_blank" rel="noopener">⬇ Magisk (Official)</a>
+      <a class="dl-btn secondary" href="https://github.com/tiann/KernelSU/releases" target="_blank" rel="noopener">⬇ KernelSU (Official)</a>
+      <a class="dl-btn secondary" href="https://github.com/bmax121/APatch/releases/latest" target="_blank" rel="noopener">⬇ APatch (Official)</a>
+    </div>
+  </header>
+
+  <ol class="step-pills" aria-label="On this page">
+    <li><a href="#compare"><span class="n">1</span>Compare Tools</a></li>
+    <li><a href="#partitions"><span class="n">2</span>boot vs init_boot</a></li>
+    <li><a href="#situation"><span class="n">3</span>2026 Situation</a></li>
+    <li><a href="#integrity"><span class="n">4</span>Play Integrity</a></li>
+    <li><a href="#devices"><span class="n">5</span>Your Phone</a></li>
+    <li><a href="#source-repos"><span class="n">6</span>Source Repos</a></li>
+  </ol>
+
+  <main id="main">
+    <div class="card" id="compare">
+      <h2 class="section-title"><span class="icon">⚖️</span> Magisk vs KernelSU vs APatch</h2>
+      <p>All three official projects shipped releases in 2026. The right choice is decided by your phone's kernel and partition layout — not by hype.</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Magisk</th><th>KernelSU</th><th>APatch</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Official repo</strong></td><td><a href="https://github.com/topjohnwu/Magisk" target="_blank" rel="noopener">github.com/topjohnwu/Magisk</a></td><td><a href="https://github.com/tiann/KernelSU" target="_blank" rel="noopener">github.com/tiann/KernelSU</a></td><td><a href="https://github.com/bmax121/APatch" target="_blank" rel="noopener">github.com/bmax121/APatch</a></td></tr>
+          <tr><td><strong>Latest in Dec 2026 searches</strong></td><td>v31.1 stable (2026-10-24)</td><td>v3.3.1 (2026-10-12)</td><td>11289 listed latest (2026-11-30)</td></tr>
+          <tr><td><strong>How it works</strong></td><td>Userspace: patches the stock ramdisk image (<code>boot</code>/<code>init_boot</code>) on-device</td><td>Kernel-based: LKM module loaded into the stock kernel (official line since v3.0)</td><td>Kernel-based: KernelPatch patches the stock kernel image; APM modules + KPM kernel modules</td></tr>
+          <tr><td><strong>Kernel needed</strong></td><td>Stock kernel is kept — no custom kernel build</td><td>LKM build matched to your kernel branch/KMI (or a custom kernel); official ready-to-flash GKI images discontinued since v3.0</td><td>Stock kernel kept; requires <code>CONFIG_KALLSYMS=y</code> per secondary summaries; separate SuperKey concept</td></tr>
+          <tr><td><strong>Best default for</strong></td><td>Most stock phones (Pixel, Motorola, Nothing, unlockable Realme/Xiaomi) — the newcomer-friendly path with official per-brand docs</td><td>GKI 2.0 phones with a matching official LKM build or custom kernel</td><td>Phones whose stock kernel you want to keep but which lack a KernelSU LKM build</td></tr>
+          <tr><td><strong>Watch out</strong></td><td>Patch the <em>correct</em> partition (§ below); never flash someone else's patched image</td><td>KMI/security-patch level must match — flashing an older-SPL kernel can bootloop; if both LKM+GKI present, GKI wins</td><td>SELinux-hide/KPM issues reported on some kernels for recent releases</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Forks (secondary status, Dec 2026):</strong> KernelSU-Next (upstream sync + SUSFS), SukiSU Ultra/Nova (KPM, built-in susfs tooling, non-GKI support), WildKSU (self-described testing mode — treat as unstable). Magisk Alpha has no primary release page located (<span class="unverified">Unverified</span>); Kitsune Mask's original project was archived in Aug 2025. Forks are community projects — a metamodule ZIP is largely portable between KernelSU-family forks, but always verify per-device.</p>
+      <div class="warn-box info">
+        <span class="icon">ℹ️</span>
+        <div class="content"><p><strong>Samsung exception:</strong> where unlockable at all, Magisk via the patched <code>AP</code> tar (Odin) is the documented route; rooted Samsung devices cannot upgrade via OTA and must be updated manually with <code>HOME_CSC</code>. KernelSU LKM may not work on Knox-enabled Samsung devices.</p></div>
+      </div>
+    </div>
+
+    <div class="card" id="partitions">
+      <h2 class="section-title"><span class="icon">💾</span> boot vs init_boot — Patch the Right Partition</h2>
+      <p>Starting with <strong>Android 13 / GKI 2.0</strong>, Google decoupled the generic kernel from the generic ramdisk: <code>boot</code> holds only the GKI kernel and the ramdisk moved to a separate <code>init_boot</code> partition (or <code>vendor_boot</code> on some devices). Devices launched with Android 12 keep the ramdisk in <code>boot</code> even after upgrading.</p>
+      <ol>
+        <li><strong>Rule:</strong> patch whichever partition contains the ramdisk — <code>boot.img</code>, <code>init_boot.img</code> or <code>vendor_boot.img</code> (devices without a boot ramdisk patch <code>recovery.img</code>; Samsung patches the <code>AP</code> tar).</li>
+        <li><strong>How to know:</strong> extract your exact-build firmware and see which image exists; and/or read Magisk's home-screen <em>Ramdisk: Yes/No</em> field for that image. Patch on the same device, then flash to the matching partition.</li>
+        <li><strong>KernelSU LKM:</strong> same rule — patch <code>init_boot.img</code> on separate-<code>init_boot</code> devices, else <code>boot.img</code>, based on the partition layout, not the Android version number alone.</li>
+      </ol>
+      <div class="warn-box warning">
+        <span class="icon">⚠️</span>
+        <div class="content"><p>Flashing a patched image to the wrong partition does nothing good, and flashing a kernel whose security patch level is older than your device's can bootloop (KernelSU's own warning). Exact build + exact partition, every time.</p></div>
+      </div>
+    </div>
+
+    <div class="card" id="situation">
+      <h2 class="section-title"><span class="icon">🌍</span> Everything Current Situation (Dec 2026)</h2>
+      <ul>
+        <li><strong>Unlocking is diverging by brand, and narrowing.</strong> Pixel, Motorola, Sony, Nothing and global OnePlus still offer a standard fastboot unlock; Samsung's One UI 8 removes it even on international models, ASUS discontinued its tool (post-Jan-2024 phones get none), Xiaomi gates it behind account binding/audit, and most current Oppo/Realme models have no official path.</li>
+        <li><strong>Some consequences cannot be undone.</strong> A Samsung Knox trip is a permanent e-fuse change relocking cannot reset; Sony states DRM keys cannot be restored after unlock; warranty treatment varies by country/manufacturer — never promise "relock = as new".</li>
+        <li><strong>Expect to lose environments, not just root privacy.</strong> Banks, Google Wallet tap-to-pay, WhatsApp login checks and similar apps layer their own checks on top of Play Integrity; Netflix HD (Widevine L1→L3) is a separate DRM downgrade that commonly follows unlocking and may be SD-only afterwards.</li>
+        <li><strong>Play Integrity got hardware-backed in May 2025.</strong> On Android 13+, DEVICE needs hardware proof of locked verified boot and STRONG additionally needs a security patch within a year; BASIC remains available to rooted devices with key attestation. Any spoof relying on leaked keys is revocable by Google at will.</li>
+        <li><strong>Patch the right partition.</strong> Android 13+ GKI devices keep the ramdisk in <code>init_boot</code> (or <code>vendor_boot</code>), not <code>boot</code> — patch the partition that contains the ramdisk, from that model's exact stock firmware.</li>
+        <li><strong>Pick the root tool by kernel, not hype.</strong> Magisk (patched stock image, universal), KernelSU LKM (official line since v3.0; GKI images discontinued upstream), or APatch (stock-kernel patching + KPM) — all three official projects released in 2026, but a given phone may only be servable by one of them (or by a fork/custom kernel).</li>
+        <li><strong>Rooted phones don't take normal OTAs.</strong> Samsung explicitly requires manual <code>AP</code>+<code>HOME_CSC</code> updates once rooted; elsewhere, preserve-root OTA flows are device-specific. Check anti-rollback before any downgrade (Pixel warnings, Xiaomi ARB).</li>
+        <li><strong>Recovery is now mostly per-device.</strong> TWRP's last headline release was 3.7.1 (Feb 2024); OrangeFox/PBRP/ROM-bundled recoveries are maintainer- and device-specific; and EDL unbricking needs a signed, model-matched firehose programmer you may not legitimately have. Verify "official" per device page — never trust the recovery's brand name alone.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="integrity">
+      <h2 class="section-title"><span class="icon">🛡️</span> Play Integrity Reality (2026)</h2>
+      <p>Google's Play Integrity API returns device-recognition verdicts. Since the <strong>May 2025 hardware-backed transition</strong> (announced 3 Dec 2024), Android 13+ verdicts rely on Android Platform Key Attestation:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Verdict</th><th>What it requires on Android 13+</th><th>Unlocked/rooted?</th></tr></thead>
+        <tbody>
+          <tr><td><code>MEETS_BASIC_INTEGRITY</code></td><td>Physical device with Platform Key Attestation present. Bootloader may be locked or unlocked; no security assurance given. Optional label — apps must opt in.</td><td><strong>Available</strong> to rooted devices “so long as key attestation is present” (Google FAQ)</td></tr>
+          <tr><td><code>MEETS_DEVICE_INTEGRITY</code></td><td>Hardware-backed positive verified-boot verdict — in practice a locked bootloader on a certified manufacturer image.</td><td><strong>Not honestly obtainable</strong> while unlocked</td></tr>
+          <tr><td><code>MEETS_STRONG_INTEGRITY</code></td><td>DEVICE plus a security update within the last year.</td><td><strong>Not honestly obtainable</strong> while unlocked</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ul>
+        <li><strong>Google Wallet tap-to-pay:</strong> rooted/unlocked phones are unsupported; DEVICE/STRONG fail without hardware proof of a locked bootloader.</li>
+        <li><strong>Banking/finance apps:</strong> two layers — the app's own root checks (sometimes hideable, see the <a href="hiding-root.html">Hiding Root page</a>) versus a Play Integrity DEVICE/STRONG requirement (hardware-backed; not honestly passable unlocked).</li>
+        <li><strong>WhatsApp:</strong> reports through 2025 describe version-dependent flagging of unlocked/rooted environments — app-specific enforcement, not a Google-wide rule. <span class="unverified">Unverified as a blanket 2026 rule</span>.</li>
+        <li><strong>Netflix HD / Widevine:</strong> governed by Widevine L1 vs L3, not Play Integrity. Unlocking commonly downgrades L1→L3 (SD playback); permanence varies by device. <span class="unverified">Check your exact model</span>.</li>
+      </ul>
+      <p><strong>Honest summary:</strong> rooting itself is not blocked by Play Integrity — BASIC is explicitly available to rooted devices. What is effectively closed on Android 13+ is honestly passing DEVICE and STRONG while unlocked. Spoofing approaches relying on leaked attestation keys sit under Google's stated key-compromise revocation power: they can stop working at any time, server-side. SafetyNet is legacy — integrations migrated to Play Integrity in May 2025.</p>
+    </div>
+
+    <div class="card" id="devices">
+      <h2 class="section-title"><span class="icon">📱</span> Rooting on the Phones This Site Covers</h2>
+      <ul>
+        <li><strong><a href="gt-neo-3.html#rooting">Realme GT Neo 3</a>:</strong> Magisk patching per the XDA guideline (bootloader unlocked first). Launched with Android 12, so expect <code>boot</code> — but community advice on A14 firmware mentions <code>init_boot.img</code>; verify your payload (see the GT Neo 3 page's partition note).</li>
+        <li><strong><a href="realme-c71.html#root-status">Realme C71</a>:</strong> no verified unlock yet → no verified root path. Status is marked honestly on its page.</li>
+        <li><strong><a href="xiaomi-poco.html#devices">Xiaomi / POCO (HyperOS)</a>:</strong> after Mi Unlock, patch the ramdisk partition for your model (table on that page: <code>init_boot</code> on A13/A14 launches, <code>boot</code> expected on the A12-launched Redmi 12C) — confirmed against your exact firmware payload.</li>
+      </ul>
+      <p>Recovery landscape in one line: TWRP's last headline release was 3.7.1 (Feb 2024); check any recovery's per-device page before believing the word "official".</p>
+    </div>
+
+    <div class="card" id="source-repos">
+      <h2 class="section-title"><span class="icon">🐙</span> Source Repos — Official Projects &amp; Forks</h2>
+      <p>Verified on GitHub 2026-12-11 (<code>gh repo view</code>). Stars/last-push are that day's snapshot and will drift; <code>none</code> would mean GitHub reports no license (all projects below carry GPL-3.0 unless noted). Download only from these repos' own Releases pages.</p>
+      <h3 style="font-size:1rem;font-weight:700;color:var(--accent);margin:16px 0 8px;">Official cores</h3>
+      <ul>
+        <li><a href="https://github.com/topjohnwu/Magisk" target="_blank" rel="noopener">topjohnwu/Magisk</a> — GPL-3.0 · 64715 stars · last push 2026-12-11. Official Magisk; releases via its Releases tab.</li>
+        <li><a href="https://github.com/tiann/KernelSU" target="_blank" rel="noopener">tiann/KernelSU</a> — GPL-3.0 · 21736 stars · last push 2026-12-11. Official KernelSU (LKM line since v3; project site <a href="https://kernelsu.org/" target="_blank" rel="noopener">kernelsu.org</a>).</li>
+        <li><a href="https://github.com/bmax121/APatch" target="_blank" rel="noopener">bmax121/APatch</a> — GPL-3.0 · 8310 stars · last push 2026-12-09. Official APatch (KernelPatch-based).</li>
+      </ul>
+      <h3 style="font-size:1rem;font-weight:700;color:var(--accent);margin:16px 0 8px;">Forks (labelled — not official)</h3>
+      <ul>
+        <li><a href="https://github.com/KernelSU-Next/KernelSU-Next" target="_blank" rel="noopener">KernelSU-Next/KernelSU-Next</a> — GPL-3.0 · 5147 stars · last push 2026-12-11. <span class="tag yellow">Fork</span> KernelSU fork (SUSFS line) — not the official KernelSU.</li>
+        <li><a href="https://github.com/SukiSU-Nova/SukiSU-Nova" target="_blank" rel="noopener">SukiSU-Nova/SukiSU-Nova</a> — GPL-3.0 · 7764 stars · last push 2026-11-17. <span class="tag yellow">Fork</span> SukiSU (formerly SukiSU-Ultra; the old name redirects here — link the new name). Label fork, not official.</li>
+      </ul>
+      <h3 style="font-size:1rem;font-weight:700;color:var(--accent);margin:16px 0 8px;">Historical / not recommended as current</h3>
+      <ul>
+        <li><a href="https://github.com/NanashiTheNameless/Magisk-Kitsune" target="_blank" rel="noopener">NanashiTheNameless/Magisk-Kitsune</a> — GPL-3.0 · 8 stars · last push 2025-08-24. <span class="tag red">ARCHIVED</span> Kitsune successor — do not recommend as current. The original <code>HuskyDG/Magisk-Kitsune</code> / <code>HuskyDG/Magisk-Delta</code> names no longer resolve on GitHub.</li>
+        <li><a href="https://github.com/MoYiha/Wild_KSU" target="_blank" rel="noopener">MoYiha/Wild_KSU</a> — GPL-3.0 · 0 stars · last push 2026-12-06. <span class="tag yellow">Fork · unstable</span> WildKSU fork of KernelSU-Next; 0 stars and its own README describes testing/unstable status — not an established option.</li>
+        <li><a href="https://github.com/vvb2060/Magisk" target="_blank" rel="noopener">vvb2060/Magisk</a> — GPL-3.0 · 1337 stars · last push 2026-11-07. <span class="tag yellow">Fork</span> vvb2060's Magisk fork (Magisk Alpha lineage). No separate official “Alpha” release repo was found — this fork is the verified artifact, not an official Alpha channel.</li>
+      </ul>
+      <p>Optional reference only (not a root tool): <a href="https://github.com/fynks/awesome-kernelsu" target="_blank" rel="noopener">fynks/awesome-kernelsu</a> — MIT · 133 stars · last push 2026-12-10, a curated KernelSU/fork list.</p>
+    </div>
+  </main>
+  <footer class="site-footer"><p>Educational guides for modifying your own device. Provided as-is — unlocking carries brick, data-loss, and warranty risk. Always follow the guide for your exact model and build.</p><p><a href="index.html">Home</a> · <a href="gt-neo-3.html">Realme GT Neo 3</a> · <a href="realme-c71.html">Realme C71</a> · <a href="xiaomi-poco.html">Xiaomi / POCO (HyperOS)</a> · <a href="rooting.html">Rooting</a> · <a href="hiding-root.html">Hiding Root</a></p><p>Realme Bootloader Guides</p></footer>
+  </div>
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.textContent.replace(/<[^>]+>/g, '').trim();
+  const orig = btn.innerHTML;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+
+</body>
+</html>

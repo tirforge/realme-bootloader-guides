@@ -1,5 +1,7 @@
 # Notes for all phones — bootloader unlocking
 
+> **Site map:** this file is the long-form deep-notes companion to the website. Rendered version of the same notes: hub `index.html#notes`. Per-phone guides: `gt-neo-3.html` (GT Neo 3), `realme-c71.html` (C71 — status/unverified unlock), `xiaomi-poco.html` (HyperOS/Mi Unlock). Rooting: `rooting.html`. Hiding root (concepts): `hiding-root.html`. Nothing below was removed in the 2026 redesign — the hub integrated §§4–9 verbatim-condensed and this file remains the full text.
+
 Universal notes that apply to (almost) every Android phone, collected in one
 place. The per-phone guides link here instead of repeating themselves.
 

@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xiaomi / POCO (HyperOS) — Bootloader Unlock Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #0f1420;
+      --card-bg: rgba(18, 25, 45, 0.75);
+      --card-border: rgba(56, 189, 248, 0.08);
+      --card-hover: rgba(56, 189, 248, 0.14);
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --accent2: #a78bfa;
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.1);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.1);
+      --yellow: #fbbf24;
+      --yellow-bg: rgba(251, 191, 36, 0.1);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Background effects */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 20% 50%, rgba(56,189,248,0.03) 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 20%, rgba(167,139,250,0.02) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 60px 0 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 48px;
+    }
+    header .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    header .badge-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 14px;
+      border-radius: 100px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    header h1 {
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #f1f5f9 0%, #38bdf8 50%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      line-height: 1.15;
+    }
+    header .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+    header .dl-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+    }
+    .dl-btn.primary {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
+    }
+    .dl-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.4);
+    }
+    .dl-btn.secondary {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .dl-btn.secondary:hover {
+      background: rgba(255,255,255,0.1);
+      transform: translateY(-2px);
+    }
+
+    /* Progress indicator */
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      margin-bottom: 48px;
+      padding: 0 4px;
+    }
+    .progress-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      position: relative;
+    }
+    .progress-step::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: calc(50% + 22px);
+      right: calc(-50% + 22px);
+      height: 2px;
+      background: rgba(255,255,255,0.06);
+    }
+    .progress-step:last-child::after { display: none; }
+    .progress-step .circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+      transition: var(--transition);
+    }
+    .progress-step.active .circle {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(56,189,248,0.3);
+    }
+    .progress-step .label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .progress-step.active .label { color: var(--accent); }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.16);
+    }
+
+    .step-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      transition: border-color var(--transition);
+    }
+    .step-card:hover {
+      border-color: rgba(56, 189, 248, 0.16);
+    }
+    .step-card .step-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .step-card .step-number {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #fff;
+    }
+    .step-card .step-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .step-card .step-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .step-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 18px 0 8px;
+      color: var(--accent);
+    }
+    .step-card p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .step-card ol, .step-card ul {
+      padding-left: 22px;
+      margin: 10px 0;
+    }
+    .step-card li {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+    .step-card li strong { color: var(--text); }
+
+    /* Code blocks */
+    .code-block {
+      position: relative;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-sm);
+      margin: 12px 0;
+      overflow: hidden;
+    }
+    .code-block .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(0,0,0,0.2);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .code-block .code-header span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+    .copy-btn {
+      background: rgba(255,255,255,0.06);
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .copy-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: var(--text);
+    }
+    .copy-btn.copied {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .code-block pre {
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+      margin: 0;
+    }
+    .code-block pre .ok { color: var(--green); }
+    .code-block pre .err { color: var(--red); }
+    .code-block pre .hl { color: var(--yellow); }
+    .code-block pre .dim { color: var(--text-muted); }
+
+    .warn-box {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      margin: 14px 0;
+    }
+    .warn-box.danger {
+      background: var(--red-bg);
+      border-left: 4px solid var(--red);
+    }
+    .warn-box.info {
+      background: rgba(56, 189, 248, 0.06);
+      border-left: 4px solid var(--accent);
+    }
+    .warn-box.success {
+      background: var(--green-bg);
+      border-left: 4px solid var(--green);
+    }
+    .warn-box.warning {
+      background: var(--yellow-bg);
+      border-left: 4px solid var(--yellow);
+    }
+    .warn-box .icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+    .warn-box .content { flex: 1; }
+    .warn-box .content p { font-size: 0.9rem; margin: 0; }
+    .warn-box.danger .content p { color: var(--red); }
+    .warn-box.info .content p { color: var(--accent); }
+    .warn-box.success .content p { color: var(--green); }
+    .warn-box.warning .content p { color: var(--yellow); }
+    .warn-box .content strong { color: inherit; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .tag.green { background: var(--green-bg); color: var(--green); }
+    .tag.red { background: var(--red-bg); color: var(--red); }
+    .tag.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .tag.blue { background: rgba(56, 189, 248, 0.12); color: var(--accent); }
+    .tag.purple { background: rgba(167, 139, 250, 0.12); color: #a78bfa; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 700px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 1100px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .full-width { grid-column: 1 / -1; }
+
+    /* Slot display */
+    .slot-display {
+      display: flex;
+      gap: 24px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+    .slot-card {
+      flex: 1;
+      min-width: 200px;
+      padding: 24px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      border: 2px solid;
+    }
+    .slot-card.pass {
+      border-color: rgba(74, 222, 128, 0.3);
+      background: rgba(74, 222, 128, 0.04);
+    }
+    .slot-card.fail {
+      border-color: rgba(248, 113, 113, 0.3);
+      background: rgba(248, 113, 113, 0.04);
+    }
+    .slot-card .s-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .slot-card .s-value {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+    .slot-card.pass .s-value { color: var(--green); }
+    .slot-card.fail .s-value { color: var(--red); }
+    .slot-card .s-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 12px 0;
+    }
+    table thead th {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    table tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--text-secondary);
+    }
+    table tbody tr:hover td {
+      background: rgba(255,255,255,0.02);
+    }
+    table a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    table a:hover { text-decoration: underline; }
+
+    /* Troubleshooting */
+    .trouble-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 800px) { .trouble-grid { grid-template-columns: 1fr; } }
+    .trouble-item {
+      background: rgba(0,0,0,0.15);
+      border-radius: var(--radius-sm);
+      padding: 20px 24px;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .trouble-item h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .trouble-item .cause {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .trouble-item ul { padding-left: 18px; list-style: none; }
+    .trouble-item ul li {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+      position: relative;
+      padding-left: 4px;
+    }
+
+    /* Expected outcome box */
+    .outcome {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.04);
+      border: 1px solid rgba(56, 189, 248, 0.08);
+      margin: 12px 0;
+    }
+    .outcome .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .outcome .content p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+    .outcome .content strong { color: var(--accent); }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      margin: 24px 0;
+    }
+
+    h2.section-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2.section-title .icon { font-size: 1.3rem; }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      header h1 { font-size: 2rem; }
+      .card, .step-card { padding: 20px; }
+      .progress-bar { overflow-x: auto; gap: 4px; }
+      .progress-step .label { font-size: 0.6rem; }
+    }
+
+    /* ===== Shared site additions (added in redesign) ===== */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: 16px; top: -48px; z-index: 100;
+      background: var(--accent); color: #06121f; font-weight: 700;
+      padding: 10px 18px; border-radius: 0 0 10px 10px; text-decoration: none;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus { top: 0; }
+    .site-nav {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px; padding: 12px 16px; margin: 0 -32px 8px;
+      background: rgba(8, 11, 18, 0.92); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .site-nav .brand {
+      font-weight: 800; color: var(--text); text-decoration: none;
+      margin-right: 10px; font-size: 0.92rem; letter-spacing: -0.01em;
+    }
+    .site-nav a.nav-link {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem;
+      font-weight: 600; padding: 7px 13px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.06); transition: var(--transition);
+    }
+    .site-nav a.nav-link:hover { color: var(--accent); border-color: var(--accent); }
+    .site-nav a.nav-link[aria-current="page"] {
+      color: #fff; background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      border-color: transparent;
+    }
+    .site-footer {
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      margin-top: 40px; padding: 24px 16px 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .site-footer a { color: var(--accent); text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* Numbered step-pill navigation */
+    .step-pills {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 0 0 40px; padding: 0; list-style: none;
+    }
+    .step-pills a {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 0.82rem; font-weight: 600;
+      padding: 7px 14px 7px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      transition: var(--transition);
+    }
+    .step-pills a:hover { color: var(--accent); border-color: var(--accent); }
+    .step-pills .n {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(56,189,248,0.15); color: var(--accent);
+      font-size: 0.72rem; font-weight: 800;
+    }
+    .step-pills a:hover .n { background: var(--accent); color: #06121f; }
+
+    /* Spec card on phone pages */
+    .spec-card {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin: 0 0 28px;
+    }
+    .spec-card .spec {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); padding: 16px 18px;
+    }
+    .spec-card .spec .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+    .spec-card .spec .v { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+    .spec-card .spec .d { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    .dl-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
+    .dl-btn.disabled { opacity: 0.45; pointer-events: none; }
+    .unverified {
+      display: inline-block; padding: 2px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700;
+      background: var(--yellow-bg); color: var(--yellow);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    section[id], .step-card[id], .card[id] { scroll-margin-top: 84px; }
+
+    /* Hub guide/explorer cards */
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    a.guide-card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 24px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    a.guide-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .guide-card .phone { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+    .guide-card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+    .guide-card .go { color: var(--accent); font-weight: 700; font-size: 0.88rem; margin-top: 12px; display: block; }
+    .guide-card .meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; display: block; }
+
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 4px; justify-content: center; }
+    .toc a {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--card-border);
+      background: var(--surface); transition: var(--transition);
+    }
+    .toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+    .steps-list { list-style: none; margin-left: 0; padding-left: 0; counter-reset: step; }
+    .steps-list li {
+      counter-increment: step; position: relative;
+      background: rgba(255,255,255,0.02); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); padding: 14px 18px 14px 58px; margin-bottom: 10px;
+      font-size: 0.93rem; color: var(--text-secondary);
+    }
+    .steps-list li::before {
+      content: counter(step); position: absolute; left: 14px; top: 14px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.4);
+      color: var(--accent); font-weight: 700; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .steps-list li strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+    .table-wrap { overflow-x: auto; }
+    .card ul, .card ol { color: var(--text-secondary); }
+    .card > ul, .card > ol { margin: 8px 0 8px 22px; }
+    .card li { margin-bottom: 6px; font-size: 0.94rem; }
+    .card p { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 10px; }
+    .card p strong, .card li strong { color: var(--text); }
+
+    @media (max-width: 768px) {
+      .site-nav { margin: 0 -16px 8px; padding: 10px 12px; }
+      .site-nav .brand { width: 100%; text-align: center; margin: 0 0 6px; }
+      .step-pills a { font-size: 0.76rem; padding: 6px 11px 6px 7px; }
+      .steps-list li { padding-left: 52px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      a.guide-card:hover { transform: none; }
+    }
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="container">
+  <nav class="site-nav" aria-label="Site"><a class="brand" href="index.html">Bootloader Unlock Guides</a><a class="nav-link" href="index.html">Home</a><a class="nav-link" href="gt-neo-3.html">Realme GT Neo 3 Guide</a><a class="nav-link" href="realme-c71.html">Realme C71 Guide</a><a class="nav-link" href="xiaomi-poco.html" aria-current="page">Xiaomi / POCO (HyperOS) Guide</a><a class="nav-link" href="rooting.html">Rooting</a><a class="nav-link" href="hiding-root.html">Hiding Root</a></nav>
+  <header>
+    <div class="badge-row">
+      <span>📱 Xiaomi · Redmi · POCO (HyperOS)</span>
+      <span>🔖 Per-model codes below</span>
+      <span>💠 Snapdragon &amp; MediaTek variants</span>
+    </div>
+    <h1>Bootloader Unlock Guide</h1>
+    <p class="subtitle">Official Mi Unlock flow · Global HyperOS regime · PC tool required</p>
+    <div class="dl-group">
+      <a class="dl-btn primary" href="https://en.miui.com/unlock/download_en.html" target="_blank" rel="noopener">⬇ Mi Unlock (Official)</a>
+      <a class="dl-btn secondary" href="https://dl.google.com/android/repository/platform-tools-latest-windows.zip" target="_blank" rel="noopener">⬇ Platform-Tools (ADB + Fastboot)</a>
+      <a class="dl-btn secondary" href="https://new.c.mi.com/global/miuidownload/index" target="_blank" rel="noopener">⬇ Stock ROM (Official Hub)</a>
+      <a class="dl-btn secondary" href="#rom-recovery-official">⬇ Official ROM &amp; Recovery Downloads</a>
+    </div>
+  </header>
+
+  <ol class="step-pills" aria-label="Guide steps">
+    <li><a href="#step1"><span class="n">1</span>Prepare</a></li>
+    <li><a href="#step2"><span class="n">2</span>Account 30d+</a></li>
+    <li><a href="#step3"><span class="n">3</span>Apply (Quota)</a></li>
+    <li><a href="#step4"><span class="n">4</span>Bind Device</a></li>
+    <li><a href="#step5"><span class="n">5</span>Wait</a></li>
+    <li><a href="#step6"><span class="n">6</span>Mi Unlock (PC)</a></li>
+    <li><a href="#step7"><span class="n">7</span>Verify</a></li>
+    <li><a href="#devices"><span class="n">8</span>Your Model</a></li>
+    <li><a href="#rom-recovery-official"><span class="n">9</span>Official ROMs</a></li>
+  </ol>
+
+  <main id="main">
+    <div class="warn-box danger">
+      <span class="icon">⚠️</span>
+      <div class="content"><p><strong>Two regimes exist — do not mix them.</strong> This page covers the <strong>Global (non-mainland-China)</strong> HyperOS unlock. Mainland-China devices follow stricter, different rules (from 2025-01-01: one device per account, 14-day/336h permission window, quiz + real-name checks), and secondary sources report China-region official unlocking as impossible for imported units — <span class="unverified">Unverified / conflicting</span>. A China model (<code>…C</code> suffix) must not be promised Global-quota unlockability.</p></div>
+    </div>
+
+    <div class="step-card" id="step1">
+      <div class="step-header">
+        <div class="step-number">1</div>
+        <div>
+          <div class="step-title">Prepare</div>
+          <div class="step-subtitle">Backup first — unlocking wipes the phone</div>
+        </div>
+      </div>
+      <ol>
+        <li><strong>Back up everything</strong> off the device (photos, chats, 2FA/authenticator accounts). See the <a href="index.html#start">hub checklist</a>.</li>
+        <li><strong>Confirm your exact model code + region</strong> (Settings → About phone). Global units end in <code>G</code>, India <code>I</code>, China <code>C</code> (e.g. POCO F6 Global <code>24069PC21G</code> vs India <code>24069PC21I</code>). Firmware and eligibility differ by SKU.</li>
+        <li><strong>Charge above 80%</strong>, known-good data cable, direct PC USB port. Install Google <strong>Platform-Tools</strong> and test: <code>adb devices</code> must list the phone.</li>
+        <li><strong>Download your exact stock ROM now</strong> (see <a href="#rom-recovery">ROM &amp; Recovery</a>) — it is your recovery kit.</li>
+      </ol>
+    </div>
+
+    <div class="step-card" id="step2">
+      <div class="step-header">
+        <div class="step-number">2</div>
+        <div>
+          <div class="step-title">Mi Account Age &amp; Eligibility</div>
+          <div class="step-subtitle">Account must be active/logged-in on the device for &gt; 30 days (Global)</div>
+        </div>
+      </div>
+      <ol>
+        <li>Sign in with your Mi Account and keep it signed in. <strong>Account younger than 30 days = not eligible</strong> (Xiaomi Community)</li>
+        <li>Keep the <strong>Xiaomi Community App ≥ 5.3.31</strong>, region set to <em>Global</em>, updated.</li>
+        <li>Per-account device limits are <strong>reported inconsistently</strong> ("1 device/year" from 2025 vs older "up to 3 devices" FAQ text). <span class="unverified">Being verified</span> — the app/tool states your account's limit at apply time; that result is authoritative. Do not hard-code a quota.</li>
+      </ol>
+    </div>
+
+    <div class="step-card" id="step3">
+      <div class="step-header">
+        <div class="step-number">3</div>
+        <div>
+          <div class="step-title">Apply in the Community App (Daily Quota)</div>
+          <div class="step-subtitle">Me → Bootloader unlock → Apply · resets 00:00 Beijing = 21:30 IST</div>
+        </div>
+      </div>
+      <ol>
+        <li>Approvals are a <strong>daily quota</strong> that resets at <strong>00:00 Beijing time (GMT+8) = 21:30 IST</strong> and fills almost instantly.</li>
+        <li>Apply inside <strong>Xiaomi Community App ≥ 5.3.31 → Me → Bootloader unlock → Apply</strong>.</li>
+        <li>Missed the quota? Retry the next day. A "quota exhausted" response can occasionally still approve server-side — the proof is whether binding (Step 4) is accepted.</li>
+      </ol>
+      <div class="warn-box info">
+        <span class="icon">⏰</span>
+        <div class="content"><p><strong>About quota-timing helpers:</strong> <a href="https://github.com/tirforge/HyperOsSniper" target="_blank" rel="noopener">HyperOsSniper</a> (this site author's project) is an Android app that merely fires the Community-app quota application at the reset moment (NTP sync, double-tap at 21:30 IST, adaptive calibration) and tells you the verdict. It does <strong>not</strong> unlock a bootloader, flash anything, or bypass the wait — binding and Mi Unlock remain manual. Tokens are full Mi Account session credentials: treat the phone/config like a password, and note server-side risk-control is possible.</p></div>
+      </div>
+    </div>
+
+    <div class="step-card" id="step4">
+      <div class="step-header">
+        <div class="step-number">4</div>
+        <div>
+          <div class="step-title">Bind Account + Device</div>
+          <div class="step-subtitle">On approval: Settings → Additional settings → Developer options → Mi Unlock status</div>
+        </div>
+      </div>
+      <ol>
+        <li><strong>Insert a SIM with active mobile data and turn Wi-Fi OFF</strong> — binding strictly fails over Wi-Fi.</li>
+        <li>Go to <strong>Settings → Additional settings → Developer options → Mi Unlock status → Add account and device</strong>.</li>
+        <li>Complete the binding for the <strong>same device</strong> you applied with. Do <strong>not</strong> sign out or factory-reset during the wait — the countdown resets.</li>
+      </ol>
+    </div>
+
+    <div class="step-card" id="step5">
+      <div class="step-header">
+        <div class="step-number">5</div>
+        <div>
+          <div class="step-title">Wait the Official Period</div>
+          <div class="step-subtitle">Typically ~72 hours for HyperOS — your account's stated wait rules</div>
+        </div>
+      </div>
+      <p>HyperOS waits are typically <strong>72 hours (3 days)</strong>, reduced from the old MIUI 168h/7-day wait — but some users report 7/14/30-day waits imposed server-side. <span class="unverified">Being verified per account</span>: use the deadline your Mi Unlock status / tool shows, never a number copied from a guide (including this one).</p>
+      <div class="warn-box warning">
+        <span class="icon">ℹ️</span>
+        <div class="content"><p>During the wait: keep the same Mi Account signed in, don't reset the phone, and don't re-bind from another device.</p></div>
+      </div>
+    </div>
+
+    <div class="step-card" id="step6">
+      <div class="step-header">
+        <div class="step-number">6</div>
+        <div>
+          <div class="step-title">Unlock with Mi Unlock on PC</div>
+          <div class="step-subtitle">Same Mi Account on the PC tool · never interrupt mid-unlock</div>
+        </div>
+      </div>
+      <ol>
+        <li>On your PC, open the official <a href="https://en.miui.com/unlock/download_en.html" target="_blank" rel="noopener">Mi Unlock download page</a> and run <strong>Mi Unlock (miflash_unlock)</strong> signed in with the <strong>same</strong> Mi Account.</li>
+        <li>Follow the tool: it reboots the phone to fastboot, checks the binding/wait, then unlocks. <strong>Never unplug or close the tool mid-unlock.</strong></li>
+        <li>Confirm any on-phone prompt. The phone wipes and takes several minutes on first boot — normal.</li>
+      </ol>
+      <div class="warn-box danger">
+        <span class="icon">⛔</span>
+        <div class="content"><p>Xiaomi's official guidance warns unlocking <strong>invalidates the official warranty and reduces security</strong>. There is no undo for a detected unlock on most models — plan for banking/Integrity effects (see the <a href="rooting.html">Rooting page</a>).</p></div>
+      </div>
+    </div>
+
+    <div class="step-card" id="step7">
+      <div class="step-header">
+        <div class="step-number">7</div>
+        <div>
+          <div class="step-title">Verify &amp; Next Steps</div>
+          <div class="step-subtitle">Boot fully, then verify before any further mods</div>
+        </div>
+      </div>
+      <ol>
+        <li>Complete setup; verify <strong>signal, Wi-Fi, IMEI</strong> (<code>*#06#</code>) and that <strong>baseband is not "unknown"</strong>. Unknown baseband/no signal = stop and restore exact stock firmware.</li>
+        <li><strong>One change at a time:</strong> unlock → boot → verify → (optionally) recovery/root/ROM, each as its own step.</li>
+        <li><strong>Root partition:</strong> all devices in the table below launched with Android 13+ except Redmi 12C/POCO C55 (A12 launch), so expect <code>init_boot</code> on the newer phones and <code>boot</code> on the A12-launched one — but <strong>always confirm against your exact firmware payload</strong> (does <code>init_boot.img</code> exist?) and Magisk's <em>Ramdisk</em> field. See <a href="rooting.html#partitions">Rooting → boot vs init_boot</a>.</li>
+      </ol>
+    </div>
+
+    <div class="card" id="devices">
+      <h2 class="section-title"><span class="icon">📱</span> Covered Devices — Verified Model Data</h2>
+      <p>HyperOsSniper itself is account-based and <strong>device-agnostic</strong> (its apply request carries no model field) — eligibility is per Mi Account/region, checked in the Community app. The devices below are representative Global HyperOS phones; each value was verified in Dec 2026 research. <span class="unverified">Being verified</span> flags mark conflicts.</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Device</th><th>Model code(s)</th><th>🅰️ Codename</th><th>💠 Chipset</th><th>Launched</th><th>Root partition*</th></tr></thead>
+        <tbody>
+          <tr><td><strong>POCO F6 / Redmi Turbo 3</strong></td><td>24069PC21G (Global), 24069PC21I (India) · CN code conflicting <span class="unverified">Being verified</span></td><td><code>peridot</code></td><td>SD 8s Gen 3 (SM8635)</td><td>Android 14 · HyperOS</td><td><code>init_boot</code></td></tr>
+          <tr><td><strong>Xiaomi 14</strong></td><td>23127PN0CG (Global), 23127PN0CC (China)</td><td><code>houji</code></td><td>SD 8 Gen 3 (SM8650-AB)</td><td>Android 14 · HyperOS</td><td><code>init_boot</code></td></tr>
+          <tr><td><strong>Xiaomi 14 Ultra</strong></td><td>24030PN60G (Global), 24031PN0DC (China)</td><td><code>aurora</code></td><td>SD 8 Gen 3 (SM8650-AB)</td><td>Android 14 · HyperOS</td><td><code>init_boot</code></td></tr>
+          <tr><td><strong>Xiaomi 13</strong></td><td>2211133G (Global), 2211133C (China)</td><td><code>fuxi</code></td><td>SD 8 Gen 2 (SM8550-AB)</td><td>Android 13 · MIUI 14 → HyperOS</td><td><code>init_boot</code></td></tr>
+          <tr><td><strong>POCO F5 / Redmi Note 12 Turbo</strong></td><td>23049PCD8G (Global) · CN model string <span class="unverified">Being verified</span></td><td><code>marble</code></td><td>SD 7+ Gen 2 (SM7475-AB)</td><td>Android 13 · MIUI 14 → HyperOS</td><td><code>init_boot</code></td></tr>
+          <tr><td><strong>POCO X6 Pro / Redmi K70E</strong></td><td>2311DRK48G / …48I / …48C</td><td><code>duchamp</code></td><td>Dimensity 8300 Ultra (MT6897)</td><td>Android 14 · HyperOS</td><td><code>init_boot</code></td></tr>
+          <tr><td><strong>Redmi Note 13 Pro 5G / POCO X6</strong></td><td>2312DRA50G / …50I / …50C · POCO X6: 23122PCD1G/I</td><td><code>garnet</code></td><td>SD 7s Gen 2 (SM7435-AB)</td><td>Android 13 → HyperOS</td><td><code>init_boot</code></td></tr>
+          <tr><td><strong>Redmi 12C / POCO C55</strong></td><td>22120RN86G/H (Global) · POCO C55: 22127PC95I</td><td><code>earth</code> (NFC: <code>aether</code>)</td><td>Helio G85 (MT6769Z)</td><td>Android 12 · MIUI 13 → HyperOS <span class="unverified">Exact combo being verified</span></td><td><code>boot</code> (A12 layout; verify after HyperOS upgrade)</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="font-size:0.82rem;color:var(--text-muted);">* Expected from launch-OS layout — always verify against your exact firmware payload before patching. Region suffixes on ROMs (<code>…MIXM</code> Global / <code>…EUXM</code> EEA / <code>…INXM</code> India / <code>…CNXM</code> China / <code>…TWXM</code> Taiwan) must match your model+region; a CN fastboot ROM on a Global phone can hard-brick or trip anti-rollback.</p>
+    </div>
+
+    <div class="card" id="rom-recovery">
+      <h2 class="section-title"><span class="icon">📦</span> ROM &amp; Recovery</h2>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>What it is / how to use it</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Recovery ROM (.zip)</strong></td><td>Installed via the built-in system updater / stock recovery. A locked bootloader is OK for matching-region builds — this is your normal update &amp; sideload-repair path.</td></tr>
+          <tr><td><strong>Fastboot ROM (.tgz)</strong></td><td>Raw partition images flashed from a PC with <strong>MiFlash</strong> in fastboot mode (<a href="https://c.mi.com/mx/miuidownload/detail?guide=2" target="_blank" rel="noopener">official MiFlash guide</a>). Requires an unlocked bootloader for ordinary consumer flashing; used for full reinstalls/unbricking soft-bricks. <strong>Never relock on a cross-region ROM</strong> (<code>flash_all_lock</code> needs the exact-region stock build).</td></tr>
+          <tr><td><strong>Official download hub</strong></td><td><a href="https://new.c.mi.com/global/miuidownload/index" target="_blank" rel="noopener">new.c.mi.com/global/miuidownload/index</a> (Xiaomi domains, e.g. <code>bigota.d.miui.com</code>). Exact per-build file URLs/hashes are <span class="unverified">Being verified</span> — resolve them on the official page for your build; the naming pattern is <code>&lt;codename&gt;_images_&lt;VERSION&gt;_&lt;date&gt;.0000.00_&lt;AndroidVer&gt;.0_&lt;region&gt;_&lt;hash&gt;.tgz</code>. Never guess a hash or filename.</td></tr>
+          <tr><td><strong>Custom recovery</strong></td><td><strong>No twrp.me official listing was verified</strong> for these devices — recoveries found are unofficial/community builds (TWRP by SKKK, OrangeFox, PBRP), and they are <strong>Android-version-specific</strong> (an A14 recovery flashes A14 firmware; use the build matched to your Android version). Documented pattern (fuxi/houji trees): <code>fastboot flash recovery_ab &lt;recovery.img&gt;</code> then <code>fastboot reboot recovery</code>. Always pull the file from its XDA/SourceForge thread — never a "TWRP download" aggregator, and check the thread date for current-build stability.</td></tr>
+          <tr><td><strong>MediaTek models</strong> (duchamp, earth)</td><td>Official unlock still goes through Community quota + Mi Unlock; MiFlash handles MediaTek fastboot ROMs too (same tool, fastboot mode). No EDL/engineering-ABL shortcuts are presented as the standard path.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="warn-box warning">
+        <span class="icon">ℹ️</span>
+        <div class="content"><p><strong>EDL reality check:</strong> modern Qualcomm Xiaomi models typically demand a signed, model-matched firehose programmer or authorised service credentials before accepting writes, and anti-rollback (ARB) mismatches can permanently brick. "Just use EDL" is not a self-service guarantee — prevention (exact-build stock ROM already on your PC) beats rescue.</p></div>
+      </div>
+    </div>
+
+    <div class="card" id="rom-recovery-official">
+      <h2 class="section-title"><span class="icon">📦</span> ROM &amp; Recovery — official downloads</h2>
+      <p><strong>Recovery ROM (<code>.zip</code>)</strong> is a complete system package installed <em>on the phone</em> (Settings → About phone → System update → “Choose update package”, or stock Recovery). It needs no unlocked bootloader and the updater rejects wrong-device/region packages. <strong>Fastboot ROM (<code>.tgz</code>)</strong> holds the full partition images (<code>*_images_*.tgz</code> with <code>flash_all</code> scripts), flashed <em>from a PC</em> in fastboot mode with Mi Flash — normally requiring an unlocked bootloader and clean-installing. Both are Xiaomi's own stock packages, never custom ROMs. <strong>Link full packages only:</strong> incremental OTAs contain only the changes from one exact previous build and fail by design on any other base (filename marker for current full OTAs: <code>-ota_full-</code>).</p>
+      <p>Before downloading anything, identify your exact build: Settings → About phone (model number + full <code>OS…XM</code>/<code>V…XM</code> version incl. region suffix), and — with USB debugging on — <code>adb shell getprop ro.product.device</code> (codename), <code>ro.build.fingerprint</code> and <code>ro.build.version.incremental</code>, or <code>fastboot getvar product</code> in fastboot mode. Match marketing name ↔ model ↔ codename ↔ region, and confirm full package + newer-or-equal version.</p>
+      <div class="warn-box warning">
+        <span class="icon">ℹ️</span>
+        <div class="content"><p><strong>Region-variant mismatch is dangerous.</strong> Suffixes: <code>…MIXM</code> Global · <code>…EUXM</code> EEA · <code>…INXM</code> India · <code>…IDXM</code> Indonesia · <code>…TWXM</code> Taiwan · <code>…RUXM</code> Russia · <code>…CNXM</code> China (no GMS). A wrong-region recovery ROM is rejected; a wrong-region fastboot ROM <em>will</em> flash — but China↔Global moves plus “clean all and lock” have hard-bricked devices, radio/NFC/emergency differences follow the ROM region, and downgrading below the anti-rollback (ARB) index can brick. Never choose “clean all and lock” when changing region; always flash same-or-newer than the phone last ran.</p></div>
+      </div>
+      <p>Official portal: <a href="https://c.mi.com/global/miuidownload/index" target="_blank" rel="noopener">Xiaomi Community ROM downloads (c.mi.com/global/miuidownload/index)</a> — take the <em>latest</em> build for your device+region there. The per-device detail pages and the same files on <code>bigota.d.miui.com</code> returned 403 (Akamai bot protection) to scripted checks on 2026-12-11, so they are <strong>not linked here</strong>; instead each example below is linked on <code>cdnorg.d.miui.com</code> (same Xiaomi CDN path), HEAD-verified 200 on 2026-12-11 with sizes as reported. Example versions for non-<code>peridot</code> devices are historical full packages proving availability for that codename+region — <strong>not</strong> “latest” claims. Unofficial aggregators (miuirom.org, xiaomifirmwareupdater.com etc.) are not Xiaomi and are never presented as official.</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Device (codename)</th><th>Fastboot ROM example — VERIFIED (cdnorg)</th><th>Recovery ROM example — VERIFIED (cdnorg)</th><th>Official custom recovery</th></tr></thead>
+        <tbody>
+          <tr><td><strong>POCO F6 / Redmi Turbo 3</strong><br/><code>peridot</code></td><td><a href="https://cdnorg.d.miui.com/OS3.0.304.0.WNPMIXM/peridot_global_images_OS3.0.304.0.WNPMIXM_20260920.0000.00_16.0_global_c9dc254908.tgz" target="_blank" rel="noopener">Global OS3.0.304.0.WNPMIXM</a><br/>9,191,540,484 bytes</td><td><a href="https://cdnorg.d.miui.com/OS3.0.304.0.WNPEUXM/peridot_eea_global-ota_full-OS3.0.304.0.WNPEUXM-user-16.0-9474090290.zip" target="_blank" rel="noopener">EEA full OTA OS3.0.304.0.WNPEUXM</a><br/>6,349,009,117 bytes</td><td><a href="https://orangefox.download/device/peridot" target="_blank" rel="noopener">OrangeFox peridot (official)</a> — VERIFIED. No official TWRP/PBRP.</td></tr>
+          <tr><td><strong>POCO F6 Pro / Redmi K70</strong><br/><code>vermeer</code></td><td><a href="https://cdnorg.d.miui.com/OS1.0.2.0.UNKMIXM/vermeer_global_images_OS1.0.2.0.UNKMIXM_20240328.0000.00_14.0_global_a05f14383d.tgz" target="_blank" rel="noopener">Global OS1.0.2.0.UNKMIXM</a><br/>9,127,558,528 bytes</td><td><a href="https://cdnorg.d.miui.com/OS1.0.2.0.UNKMIXM/miui_VERMEERGlobal_OS1.0.2.0.UNKMIXM_65fd61fc62_14.0.zip" target="_blank" rel="noopener">Global OS1.0.2.0.UNKMIXM</a><br/>6,341,851,174 bytes</td><td><strong>None official</strong> (no official TWRP/OrangeFox/PBRP) — unofficial builds only.</td></tr>
+          <tr><td><strong>POCO X6 Pro / Redmi K70E</strong><br/><code>duchamp</code></td><td><a href="https://cdnorg.d.miui.com/OS1.0.2.0.UNLMIXM/duchamp_global_images_OS1.0.2.0.UNLMIXM_20231221.0000.00_14.0_global_33cdc27f06.tgz" target="_blank" rel="noopener">Global OS1.0.2.0.UNLMIXM</a><br/>8,074,517,267 bytes</td><td><a href="https://cdnorg.d.miui.com/OS1.0.2.0.UNLMIXM/miui_DUCHAMPGlobal_OS1.0.2.0.UNLMIXM_eeaccaffa2_14.0.zip" target="_blank" rel="noopener">Global OS1.0.2.0.UNLMIXM</a><br/>5,389,356,154 bytes</td><td><strong>None official</strong> — OrangeFox/TWRP unofficial only. Note: MediaTek device — recovery-flashing specifics differ from Qualcomm devices despite the same Mi Flash stock path.</td></tr>
+          <tr><td><strong>POCO X6 / Redmi Note 13 Pro 5G</strong><br/><code>garnet</code></td><td><a href="https://cdnorg.d.miui.com/V14.0.4.0.TNRMIXM/garnet_global_images_V14.0.4.0.TNRMIXM_20231123.0000.00_13.0_global_bd496fccd8.tgz" target="_blank" rel="noopener">Global V14.0.4.0.TNRMIXM</a><br/>7,876,369,325 bytes</td><td><a href="https://cdnorg.d.miui.com/V14.0.4.0.TNRMIXM/miui_GARNETGlobal_V14.0.4.0.TNRMIXM_9304fcc382_13.0.zip" target="_blank" rel="noopener">Global V14.0.4.0.TNRMIXM</a><br/>4,984,719,982 bytes</td><td><a href="https://orangefox.download/device/garnet" target="_blank" rel="noopener">OrangeFox garnet (official)</a> · <a href="https://pitchblackrecovery.com/garnet/" target="_blank" rel="noopener">PBRP garnet (official)</a> — both VERIFIED.</td></tr>
+          <tr><td><strong>POCO F5 / Redmi Note 12 Turbo</strong><br/><code>marble</code></td><td><a href="https://cdnorg.d.miui.com/V14.0.1.0.TMRMIXM/marble_global_images_V14.0.1.0.TMRMIXM_20230320.0000.00_13.0_global_62017b58b6.tgz" target="_blank" rel="noopener">Global V14.0.1.0.TMRMIXM</a><br/>7,647,545,164 bytes</td><td><a href="https://cdnorg.d.miui.com/V14.0.1.0.TMRMIXM/miui_MARBLEGlobal_V14.0.1.0.TMRMIXM_2805f4cc27_13.0.zip" target="_blank" rel="noopener">Global V14.0.1.0.TMRMIXM</a><br/>5,094,142,768 bytes</td><td><a href="https://orangefox.download/device/marble" target="_blank" rel="noopener">OrangeFox marble page</a> — VERIFIED page, but it states “This device has no releases yet”: <strong>not</strong> a download. No official TWRP/PBRP.</td></tr>
+          <tr><td><strong>POCO F5 Pro / Redmi K60</strong><br/><code>mondrian</code></td><td><a href="https://cdnorg.d.miui.com/V14.0.4.0.TMNMIXM/mondrian_global_images_V14.0.4.0.TMNMIXM_20230426.0000.00_13.0_global_8cd4c66273.tgz" target="_blank" rel="noopener">Global V14.0.4.0.TMNMIXM</a><br/>7,407,044,236 bytes</td><td><a href="https://cdnorg.d.miui.com/V14.0.4.0.TMNMIXM/miui_MONDRIANGlobal_V14.0.4.0.TMNMIXM_80961dabba_13.0.zip" target="_blank" rel="noopener">Global V14.0.4.0.TMNMIXM</a><br/>4,931,059,113 bytes</td><td><a href="https://orangefox.download/device/mondrian" target="_blank" rel="noopener">OrangeFox mondrian (official)</a> — VERIFIED; check the page for the current release. No official TWRP/PBRP.</td></tr>
+          <tr><td><strong>Xiaomi 13</strong><br/><code>fuxi</code></td><td><a href="https://cdnorg.d.miui.com/V14.0.4.0.TMCTWXM/fuxi_tw_global_images_V14.0.4.0.TMCTWXM_20230203.0000.00_13.0_tw_00d79e0d0c.tgz" target="_blank" rel="noopener">Taiwan V14.0.4.0.TMCTWXM</a><br/>6,389,303,185 bytes — <strong>Taiwan example only</strong>: a Global fastboot package exists via the portal; do not substitute the TW file for a Global phone (see region warning above)</td><td><a href="https://cdnorg.d.miui.com/V14.0.2.0.UMCMIXM/miui_FUXIGlobal_V14.0.2.0.UMCMIXM_c98b5a7f9b_14.0.zip" target="_blank" rel="noopener">Global V14.0.2.0.UMCMIXM</a><br/>5,760,444,021 bytes</td><td><strong>None official</strong> (no official TWRP/OrangeFox/PBRP found).</td></tr>
+          <tr><td><strong>Xiaomi 14</strong><br/><code>houji</code></td><td><a href="https://cdnorg.d.miui.com/OS1.0.2.0.UNCMIXM/houji_global_images_OS1.0.2.0.UNCMIXM_20231213.0000.00_14.0_global_7d5eed51bf.tgz" target="_blank" rel="noopener">Global OS1.0.2.0.UNCMIXM</a><br/>7,958,849,674 bytes</td><td><a href="https://cdnorg.d.miui.com/OS1.0.2.0.UNCMIXM/miui_HOUJIGlobal_OS1.0.2.0.UNCMIXM_484000c3c2_14.0.zip" target="_blank" rel="noopener">Global OS1.0.2.0.UNCMIXM</a><br/>5,774,865,861 bytes</td><td><strong>None official</strong> (no official TWRP/OrangeFox/PBRP found).</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Flash tool:</strong> <a href="https://cdn.alsgp0.fds.api.mi-img.com/micomm/MiFlash2020-3-14-0.rar" target="_blank" rel="noopener">MiFlash2020-3-14-0.rar</a> — 69,989,804 bytes, the newest Mi Flash verified on an official Xiaomi (<code>*.fds.api.mi-img.com</code>) host. Newer public builds (e.g. 20220507) were found only on unofficial mirrors, so they are <strong>not linked as official</strong> here. Official TWRP status for all eight codenames: none — checked against the fetched <a href="https://twrp.me/Devices/Xiaomi/" target="_blank" rel="noopener">official TWRP Xiaomi list</a> (84 devices, none of these codenames). Custom recoveries below are Android-version-specific: match the build to your Android version, and pull files from their own device pages/threads, never “TWRP download” aggregators.</p>
+      <h3 id="xiaomi-source-repos" style="font-size:1rem;font-weight:700;color:var(--accent);margin:20px 0 8px;">Source repos</h3>
+      <ul>
+        <li><a href="https://github.com/tirforge/HyperOsSniper" target="_blank" rel="noopener">tirforge/HyperOsSniper</a> — MIT · last push 2026-12-11. This site author's app: automates only the Global quota <em>application</em> (it does not unlock or flash). Upstream PC tool credited at <a href="https://github.com/JoshRob297/hyperos-bl-sniper" target="_blank" rel="noopener">JoshRob297/hyperos-bl-sniper</a> (MIT). Note: HyperOsSniper is Mi-Account/quota based and <strong>device-agnostic</strong> — there is no supported-device list in the repo; do not read one into it.</li>
+        <li><a href="https://github.com/zenfyrdev/bootloader-unlock-wall-of-shame" target="_blank" rel="noopener">zenfyrdev/bootloader-unlock-wall-of-shame</a> — 5819 stars · last push 2026-12-09. Community per-brand unlock-status wiki — a good “check your brand” link.</li>
+        <li><strong>Official LineageOS trees:</strong> <a href="https://github.com/LineageOS/android_device_xiaomi_peridot" target="_blank" rel="noopener">peridot</a> · <a href="https://github.com/LineageOS/android_device_xiaomi_fuxi" target="_blank" rel="noopener">fuxi</a> · <a href="https://github.com/LineageOS/android_device_xiaomi_marble" target="_blank" rel="noopener">marble</a> · <a href="https://github.com/LineageOS/android_device_xiaomi_garnet" target="_blank" rel="noopener">garnet</a> · <a href="https://github.com/LineageOS/android_device_xiaomi_earth" target="_blank" rel="noopener">earth</a> (last pushes Oct–Dec 2026). crDroid trees: <a href="https://github.com/crdroidandroid/android_device_xiaomi_peridot" target="_blank" rel="noopener">peridot</a> · <a href="https://github.com/crdroidandroid/android_device_xiaomi_garnet" target="_blank" rel="noopener">garnet</a>. No LineageOS tree exists under <code>houji</code>, <code>duchamp</code> or <code>aurora</code> — community trees instead:</li>
+        <li><strong>Community trees:</strong> <code>houji</code> (Xiaomi 14) — <a href="https://github.com/lolipuru/android_device_xiaomi_houji" target="_blank" rel="noopener">lolipuru/android_device_xiaomi_houji</a> (37 stars; its own description warns of an incomplete push). <code>duchamp</code> (POCO X6 Pro) — <a href="https://github.com/Dip184/android_device_xiaomi_duchamp" target="_blank" rel="noopener">Dip184/android_device_xiaomi_duchamp</a> (fork) · <a href="https://github.com/mt6897-devs/device_xiaomi_duchamp" target="_blank" rel="noopener">mt6897-devs/device_xiaomi_duchamp</a>. <code>aurora</code> (Xiaomi 14 Ultra) — <a href="https://github.com/mls0x1/android_device_xiaomi_aurora" target="_blank" rel="noopener">mls0x1/android_device_xiaomi_aurora</a> (OrangeFox tree) · <a href="https://github.com/xiaomi-aurora-devs/android_device_xiaomi_aurora" target="_blank" rel="noopener">xiaomi-aurora-devs/android_device_xiaomi_aurora</a> (old, 2024). <code>marble</code> Evolution X — <a href="https://github.com/Evolution-X-Devices/device_xiaomi_marble" target="_blank" rel="noopener">Evolution-X-Devices/device_xiaomi_marble</a>.</li>
+        <li><strong>OrangeFox maintainer trees (GitHub copies):</strong> <a href="https://github.com/AzzyC/ofox_device_xiaomi_peridot" target="_blank" rel="noopener">peridot</a> (its description states the official tree moved to GitLab — this copy is mirror/staging) · <a href="https://github.com/Ctapchuk/android_device_xiaomi_marble-OFRP" target="_blank" rel="noopener">marble OFRP</a> (171 stars) · <a href="https://github.com/AviderMin/ofrp_device_xiaomi_marble" target="_blank" rel="noopener">marble alternate</a>. No TeamWin-official tree was found for any of these codenames, and official OrangeFox trees live on GitLab, not under an OrangeFox GitHub org.</li>
+        <li><a href="https://github.com/libxzr/FastbootEnhance" target="_blank" rel="noopener">libxzr/FastbootEnhance</a> — MIT · <strong>ARCHIVED</strong> (last push 2024-06-22). Fastboot toolbox usable as a reference alternative GUI; the official-host Mi Flash above is preferred. No reputable, actively maintained GitHub MiFlash alternative was found.</li>
+      </ul>
+      <p style="font-size:0.85rem;color:var(--text-muted);">Stars / last-push are a 2026-12-11 snapshot. The Xiaomi 14 Ultra (<code>aurora</code>) and Redmi 12C / POCO C55 (<code>earth</code>) rows in the device table above have LineageOS/community trees here but no HEAD-verified example ROM file in this research round — take their ROMs from the official portal.</p>
+    </div>
+
+    <div class="card" id="xiaomi-troubleshooting">
+      <h2 class="section-title"><span class="icon">🔧</span> Troubleshooting</h2>
+      <ul>
+        <li><strong>Quota exhausted at apply time:</strong> the daily quota (00:00 Beijing) filled instantly. Retry next day; also try the binding step the next day anyway — a silent server-side approval is possible.</li>
+        <li><strong>"Account younger than 30 days":</strong> wait until the Mi Account's 30-day mark, keeping it logged in on the device.</li>
+        <li><strong>Binding fails:</strong> SIM with active mobile data inserted, <strong>Wi-Fi OFF</strong>, same device/account as the application, Community App region Global.</li>
+        <li><strong>Mi Unlock tool errors / countdown reset:</strong> you signed out, reset the phone, or used a different account/device during the wait. Restart the official flow; never interrupt the PC tool mid-unlock.</li>
+        <li><strong>Tool says wait not complete:</strong> the server-side wait for <em>your</em> account is longer than guides quote. Believe the tool.</li>
+        <li><strong>Stuck on logo after Mi Unlock:</strong> first boot is slow; if still stuck, boot stock recovery → factory reset; still stuck → MiFlash the exact-region fastboot ROM for your build.</li>
+      </ul>
+    </div>
+  </main>
+  <footer class="site-footer"><p>Educational guides for modifying your own device. Provided as-is — unlocking carries brick, data-loss, and warranty risk. Always follow the guide for your exact model and build.</p><p><a href="index.html">Home</a> · <a href="gt-neo-3.html">Realme GT Neo 3</a> · <a href="realme-c71.html">Realme C71</a> · <a href="xiaomi-poco.html">Xiaomi / POCO (HyperOS)</a> · <a href="rooting.html">Rooting</a> · <a href="hiding-root.html">Hiding Root</a></p><p>Realme Bootloader Guides</p></footer>
+  </div>
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.textContent.replace(/<[^>]+>/g, '').trim();
+  const orig = btn.innerHTML;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Realme C71 (RMX5303) — Bootloader Unlock Status</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #0f1420;
+      --card-bg: rgba(18, 25, 45, 0.75);
+      --card-border: rgba(56, 189, 248, 0.08);
+      --card-hover: rgba(56, 189, 248, 0.14);
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --accent2: #a78bfa;
+      --green: #4ade80;
+      --green-bg: rgba(74, 222, 128, 0.1);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.1);
+      --yellow: #fbbf24;
+      --yellow-bg: rgba(251, 191, 36, 0.1);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Background effects */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(ellipse at 20% 50%, rgba(56,189,248,0.03) 0%, transparent 50%),
+                  radial-gradient(ellipse at 80% 20%, rgba(167,139,250,0.02) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 60px 0 40px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 48px;
+    }
+    header .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    header .badge-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 14px;
+      border-radius: 100px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    header h1 {
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #f1f5f9 0%, #38bdf8 50%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+      line-height: 1.15;
+    }
+    header .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+    header .dl-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+    }
+    .dl-btn.primary {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
+    }
+    .dl-btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.4);
+    }
+    .dl-btn.secondary {
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .dl-btn.secondary:hover {
+      background: rgba(255,255,255,0.1);
+      transform: translateY(-2px);
+    }
+
+    /* Progress indicator */
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      margin-bottom: 48px;
+      padding: 0 4px;
+    }
+    .progress-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      position: relative;
+    }
+    .progress-step::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: calc(50% + 22px);
+      right: calc(-50% + 22px);
+      height: 2px;
+      background: rgba(255,255,255,0.06);
+    }
+    .progress-step:last-child::after { display: none; }
+    .progress-step .circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-muted);
+      position: relative;
+      z-index: 1;
+      transition: var(--transition);
+    }
+    .progress-step.active .circle {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(56,189,248,0.3);
+    }
+    .progress-step .label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .progress-step.active .label { color: var(--accent); }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.16);
+    }
+
+    .step-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      transition: border-color var(--transition);
+    }
+    .step-card:hover {
+      border-color: rgba(56, 189, 248, 0.16);
+    }
+    .step-card .step-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .step-card .step-number {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #fff;
+    }
+    .step-card .step-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .step-card .step-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .step-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 18px 0 8px;
+      color: var(--accent);
+    }
+    .step-card p {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .step-card ol, .step-card ul {
+      padding-left: 22px;
+      margin: 10px 0;
+    }
+    .step-card li {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+    .step-card li strong { color: var(--text); }
+
+    /* Code blocks */
+    .code-block {
+      position: relative;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-sm);
+      margin: 12px 0;
+      overflow: hidden;
+    }
+    .code-block .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(0,0,0,0.2);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .code-block .code-header span {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+    .copy-btn {
+      background: rgba(255,255,255,0.06);
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      font-family: inherit;
+    }
+    .copy-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: var(--text);
+    }
+    .copy-btn.copied {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .code-block pre {
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+      margin: 0;
+    }
+    .code-block pre .ok { color: var(--green); }
+    .code-block pre .err { color: var(--red); }
+    .code-block pre .hl { color: var(--yellow); }
+    .code-block pre .dim { color: var(--text-muted); }
+
+    .warn-box {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      margin: 14px 0;
+    }
+    .warn-box.danger {
+      background: var(--red-bg);
+      border-left: 4px solid var(--red);
+    }
+    .warn-box.info {
+      background: rgba(56, 189, 248, 0.06);
+      border-left: 4px solid var(--accent);
+    }
+    .warn-box.success {
+      background: var(--green-bg);
+      border-left: 4px solid var(--green);
+    }
+    .warn-box.warning {
+      background: var(--yellow-bg);
+      border-left: 4px solid var(--yellow);
+    }
+    .warn-box .icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+    .warn-box .content { flex: 1; }
+    .warn-box .content p { font-size: 0.9rem; margin: 0; }
+    .warn-box.danger .content p { color: var(--red); }
+    .warn-box.info .content p { color: var(--accent); }
+    .warn-box.success .content p { color: var(--green); }
+    .warn-box.warning .content p { color: var(--yellow); }
+    .warn-box .content strong { color: inherit; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .tag.green { background: var(--green-bg); color: var(--green); }
+    .tag.red { background: var(--red-bg); color: var(--red); }
+    .tag.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .tag.blue { background: rgba(56, 189, 248, 0.12); color: var(--accent); }
+    .tag.purple { background: rgba(167, 139, 250, 0.12); color: #a78bfa; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 700px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 1100px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .full-width { grid-column: 1 / -1; }
+
+    /* Slot display */
+    .slot-display {
+      display: flex;
+      gap: 24px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+    .slot-card {
+      flex: 1;
+      min-width: 200px;
+      padding: 24px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      border: 2px solid;
+    }
+    .slot-card.pass {
+      border-color: rgba(74, 222, 128, 0.3);
+      background: rgba(74, 222, 128, 0.04);
+    }
+    .slot-card.fail {
+      border-color: rgba(248, 113, 113, 0.3);
+      background: rgba(248, 113, 113, 0.04);
+    }
+    .slot-card .s-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .slot-card .s-value {
+      font-size: 2rem;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+    .slot-card.pass .s-value { color: var(--green); }
+    .slot-card.fail .s-value { color: var(--red); }
+    .slot-card .s-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 12px 0;
+    }
+    table thead th {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    table tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--text-secondary);
+    }
+    table tbody tr:hover td {
+      background: rgba(255,255,255,0.02);
+    }
+    table a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    table a:hover { text-decoration: underline; }
+
+    /* Troubleshooting */
+    .trouble-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 800px) { .trouble-grid { grid-template-columns: 1fr; } }
+    .trouble-item {
+      background: rgba(0,0,0,0.15);
+      border-radius: var(--radius-sm);
+      padding: 20px 24px;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .trouble-item h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .trouble-item .cause {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .trouble-item ul { padding-left: 18px; list-style: none; }
+    .trouble-item ul li {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+      position: relative;
+      padding-left: 4px;
+    }
+
+    /* Expected outcome box */
+    .outcome {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.04);
+      border: 1px solid rgba(56, 189, 248, 0.08);
+      margin: 12px 0;
+    }
+    .outcome .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .outcome .content p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+    .outcome .content strong { color: var(--accent); }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+      margin: 24px 0;
+    }
+
+    h2.section-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2.section-title .icon { font-size: 1.3rem; }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      header h1 { font-size: 2rem; }
+      .card, .step-card { padding: 20px; }
+      .progress-bar { overflow-x: auto; gap: 4px; }
+      .progress-step .label { font-size: 0.6rem; }
+    }
+
+    /* ===== Shared site additions (added in redesign) ===== */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: 16px; top: -48px; z-index: 100;
+      background: var(--accent); color: #06121f; font-weight: 700;
+      padding: 10px 18px; border-radius: 0 0 10px 10px; text-decoration: none;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus { top: 0; }
+    .site-nav {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px; padding: 12px 16px; margin: 0 -32px 8px;
+      background: rgba(8, 11, 18, 0.92); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .site-nav .brand {
+      font-weight: 800; color: var(--text); text-decoration: none;
+      margin-right: 10px; font-size: 0.92rem; letter-spacing: -0.01em;
+    }
+    .site-nav a.nav-link {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem;
+      font-weight: 600; padding: 7px 13px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.06); transition: var(--transition);
+    }
+    .site-nav a.nav-link:hover { color: var(--accent); border-color: var(--accent); }
+    .site-nav a.nav-link[aria-current="page"] {
+      color: #fff; background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      border-color: transparent;
+    }
+    .site-footer {
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      margin-top: 40px; padding: 24px 16px 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .site-footer a { color: var(--accent); text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* Numbered step-pill navigation */
+    .step-pills {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 0 0 40px; padding: 0; list-style: none;
+    }
+    .step-pills a {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 0.82rem; font-weight: 600;
+      padding: 7px 14px 7px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      transition: var(--transition);
+    }
+    .step-pills a:hover { color: var(--accent); border-color: var(--accent); }
+    .step-pills .n {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(56,189,248,0.15); color: var(--accent);
+      font-size: 0.72rem; font-weight: 800;
+    }
+    .step-pills a:hover .n { background: var(--accent); color: #06121f; }
+
+    /* Spec card on phone pages */
+    .spec-card {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin: 0 0 28px;
+    }
+    .spec-card .spec {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); padding: 16px 18px;
+    }
+    .spec-card .spec .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+    .spec-card .spec .v { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+    .spec-card .spec .d { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    .dl-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
+    .dl-btn.disabled { opacity: 0.45; pointer-events: none; }
+    .unverified {
+      display: inline-block; padding: 2px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700;
+      background: var(--yellow-bg); color: var(--yellow);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    section[id], .step-card[id], .card[id] { scroll-margin-top: 84px; }
+
+    /* Hub guide/explorer cards */
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    a.guide-card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 24px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    a.guide-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .guide-card .phone { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+    .guide-card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+    .guide-card .go { color: var(--accent); font-weight: 700; font-size: 0.88rem; margin-top: 12px; display: block; }
+    .guide-card .meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; display: block; }
+
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 4px; justify-content: center; }
+    .toc a {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--card-border);
+      background: var(--surface); transition: var(--transition);
+    }
+    .toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+    .steps-list { list-style: none; margin-left: 0; padding-left: 0; counter-reset: step; }
+    .steps-list li {
+      counter-increment: step; position: relative;
+      background: rgba(255,255,255,0.02); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); padding: 14px 18px 14px 58px; margin-bottom: 10px;
+      font-size: 0.93rem; color: var(--text-secondary);
+    }
+    .steps-list li::before {
+      content: counter(step); position: absolute; left: 14px; top: 14px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.4);
+      color: var(--accent); font-weight: 700; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .steps-list li strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+    .table-wrap { overflow-x: auto; }
+    .card ul, .card ol { color: var(--text-secondary); }
+    .card > ul, .card > ol { margin: 8px 0 8px 22px; }
+    .card li { margin-bottom: 6px; font-size: 0.94rem; }
+    .card p { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 10px; }
+    .card p strong, .card li strong { color: var(--text); }
+
+    @media (max-width: 768px) {
+      .site-nav { margin: 0 -16px 8px; padding: 10px 12px; }
+      .site-nav .brand { width: 100%; text-align: center; margin: 0 0 6px; }
+      .step-pills a { font-size: 0.76rem; padding: 6px 11px 6px 7px; }
+      .steps-list li { padding-left: 52px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      a.guide-card:hover { transform: none; }
+    }
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div class="container">
+  <nav class="site-nav" aria-label="Site"><a class="brand" href="index.html">Bootloader Unlock Guides</a><a class="nav-link" href="index.html">Home</a><a class="nav-link" href="gt-neo-3.html">Realme GT Neo 3 Guide</a><a class="nav-link" href="realme-c71.html" aria-current="page">Realme C71 Guide</a><a class="nav-link" href="xiaomi-poco.html">Xiaomi / POCO (HyperOS) Guide</a><a class="nav-link" href="rooting.html">Rooting</a><a class="nav-link" href="hiding-root.html">Hiding Root</a></nav>
+  <header>
+    <div class="badge-row">
+      <span>📱 Realme C71 (4G)</span>
+      <span>🔖 RMX5303</span>
+      <span>💠 Unisoc T7250</span>
+      <span>🅰️ Codename: RE60B8 (board ums9230_dhaka)</span>
+    </div>
+    <h1>Bootloader Unlock Guide</h1>
+    <p class="subtitle">Realme C71 · Status page — no verified unlock method for RMX5303 yet</p>
+    <div class="dl-group">
+      <span class="dl-btn secondary disabled" aria-disabled="true">🔒 Unlock Tool — details being verified</span>
+      <a class="dl-btn secondary" href="https://dl.google.com/android/repository/platform-tools-latest-windows.zip" target="_blank" rel="noopener">⬇ Platform-Tools (ADB + Fastboot)</a>
+      <a class="dl-btn secondary" href="https://www.realme.com/in/support/software-update" target="_blank" rel="noopener">⬇ Stock ROM / OTA (Realme Support)</a>
+      <a class="dl-btn secondary" href="#rom-recovery-official">⬇ ROM &amp; Recovery — Official Downloads</a>
+    </div>
+  </header>
+
+  <div class="spec-card" aria-label="Realme C71 specifications">
+    <div class="spec"><div class="k">📱 Model</div><div class="v">Realme C71 (4G)</div><div class="d">Also sold as Realme C73 4G in some regions</div></div>
+    <div class="spec"><div class="k">🔖 Model code</div><div class="v">RMX5303</div><div class="d">Only code found in research</div></div>
+    <div class="spec"><div class="k">💠 Chipset</div><div class="v">Unisoc T7250</div><div class="d">Internal name UMS9230E · Mali-G57 MP1</div></div>
+    <div class="spec"><div class="k">🅰️ Codename / board</div><div class="v">RE60B8</div><div class="d">Board: ums9230_dhaka (Device Info, from real phones)</div></div>
+    <div class="spec"><div class="k">🆙 Launched with</div><div class="v">Android 15 · Realme UI 6.0</div><div class="d">Launched 2025-06-02 · Treble-capable, A/B seamless updates</div></div>
+  </div>
+
+  <ol class="step-pills" aria-label="Guide steps">
+    <li><a href="#step1"><span class="n">1</span>Identify</a></li>
+    <li><a href="#step2"><span class="n">2</span>Back Up</a></li>
+    <li><a href="#step3"><span class="n">3</span>Firmware</a></li>
+    <li><a href="#step4"><span class="n">4</span>Partitions</a></li>
+    <li><a href="#unlock-status"><span class="n">5</span>Unlock Status</a></li>
+    <li><a href="#root-status"><span class="n">6</span>Root Status</a></li>
+    <li><a href="#rom-recovery-official"><span class="n">7</span>Official ROMs</a></li>
+  </ol>
+
+  <main id="main">
+    <div class="warn-box danger">
+      <span class="icon">⚠️</span>
+      <div class="content"><p><strong>Honest status:</strong> as of Dec 2026 research, there is <strong>no verified bootloader-unlock method for the Realme C71 (RMX5303)</strong> — no official Realme unlock listing was found, and no RMX5303-specific exploit package was verified. This page documents what <em>is</em> verified, and marks everything else clearly. Do not follow generic "Unisoc unlock" instructions from random sites on this phone.</p></div>
+    </div>
+
+    <div class="step-card" id="step1">
+      <div class="step-header">
+        <div class="step-number">1</div>
+        <div>
+          <div class="step-title">Identify Your Exact Phone</div>
+          <div class="step-subtitle">Confirm you really have an RMX5303 before touching anything else</div>
+        </div>
+      </div>
+      <ol>
+        <li><strong>Settings → About phone</strong>: model number must read <code>RMX5303</code>. Note the Android version and full build number/fingerprint.</li>
+        <li><strong>Do not confuse this phone with the POCO C71</strong> — that is a different Xiaomi phone that happens to use the same Unisoc T7250 chip. Files are not interchangeable.</li>
+        <li><strong>Chipset:</strong> Unisoc T7250 (internal UMS9230E). Sites calling this phone "Unisoc T606" are imprecise — T7250 is verified by Realme's own specs page and GSMArena. The <code>ums9230</code> SoC <em>family</em> covers T606/T612/T616/T72xx, which matters for the exploit context below, but T606 unlock files for other phones are <strong>not</strong> C71 files.</li>
+      </ol>
+      <div class="outcome"><span class="icon">✅</span><div class="content"><p><strong>Expected:</strong> RMX5303 + T7250 confirmed. If your model code differs, close this page — this guide does not apply.</p></div></div>
+    </div>
+
+    <div class="step-card" id="step2">
+      <div class="step-header">
+        <div class="step-number">2</div>
+        <div>
+          <div class="step-title">Back Up Everything</div>
+          <div class="step-subtitle">The universal rule — see the hub checklist before any flashing</div>
+        </div>
+      </div>
+      <ol>
+        <li>Copy photos, files and chats off the device. Unlocking (when a method exists) means a factory reset.</li>
+        <li>Write down <strong>IMEI 1/2</strong> (<code>*#06#</code>) somewhere off-phone, plus your build number.</li>
+        <li>Keep charge above 80% and a known-good data cable ready.</li>
+        <li>Download your <strong>exact-build stock firmware now</strong> (Step 3) and keep it on your PC — it is your recovery kit.</li>
+      </ol>
+      <p>Full checklist: <a href="index.html#start">hub → Before You Start</a> · <code>NOTES.md</code> §1.</p>
+    </div>
+
+    <div class="step-card" id="step3">
+      <div class="step-header">
+        <div class="step-number">3</div>
+        <div>
+          <div class="step-title">Official Firmware (Stock ROM)</div>
+          <div class="step-subtitle">From Realme's own support pages only — not mirror sites</div>
+        </div>
+      </div>
+      <p>Realme serves C71 updates from its regional software-update pages (OTA domain <code>download.c.realme.com/osupdate/…</code>). Builds seen in research include <code>RMX5303export_15.C.10_…</code> and GDPR variants <code>RMX5303GDPR_15_C.…</code> — your region/build may differ.</p>
+      <ol>
+        <li>Open <a href="https://www.realme.com/in/support/software-update" target="_blank" rel="noopener">Realme Software Update (IN)</a> — or switch <code>/in/</code> to your region — and select the C71 / RMX5303.</li>
+        <li>Download the package for your <strong>exact build</strong>. The exact current direct file URL per build/region is <span class="unverified">Being verified</span> — resolve it on the support page; do not guess filenames.</li>
+        <li>Normal OTAs apply via local update (File Manager / Updater). Third-party ".pac download" mirror sites are <strong>not official</strong>.</li>
+      </ol>
+      <div class="warn-box warning">
+        <span class="icon">ℹ️</span>
+        <div class="content"><p><strong>Unisoc flashing uses ResearchDownload / UpgradeDownload</strong> with the Spreadtrum <code>.pac</code> firmware — <strong>not SP Flash Tool</strong> (that tool is MediaTek-only and must not be used on this phone).</p></div>
+      </div>
+    </div>
+
+    <div class="step-card" id="step4">
+      <div class="step-header">
+        <div class="step-number">4</div>
+        <div>
+          <div class="step-title">Check Your Partitions Before Rooting Talk</div>
+          <div class="step-subtitle">boot vs init_boot is decided by your firmware payload, not by guesses</div>
+        </div>
+      </div>
+      <p>Launched with Android 15, so per the AOSP rule you would <em>expect</em> the ramdisk in <code>init_boot</code> — but an unofficial RMX5303 device tree reports the recovery lives inside <code>vendor_boot</code> (no standalone recovery partition) with vendor at Android 13 (API 33). The only authority is your extracted firmware:</p>
+      <ol>
+        <li>Extract your exact-build firmware package and list its images.</li>
+        <li>Does <code>init_boot.img</code> exist, or only <code>boot.img</code>? Patch whichever partition contains the ramdisk (Magisk's home-screen <em>Ramdisk: Yes/No</em> field confirms it).</li>
+        <li>Never flash another person's patched image. <span class="unverified">Unverified per-build</span> until checked on-device.</li>
+      </ol>
+    </div>
+
+    <div class="step-card" id="unlock-status">
+      <div class="step-header">
+        <div class="step-number">5</div>
+        <div>
+          <div class="step-title">Unlock Status — Details Being Verified</div>
+          <div class="step-subtitle">No how-to is published here until a method is verified for RMX5303</div>
+        </div>
+      </div>
+      <div class="warn-box warning">
+        <span class="icon">🔎</span>
+        <div class="content"><p><strong>What research found:</strong> no official Realme unlock method verified for RMX5303 (no DeepTest listing; cheap Unisoc C-series phones do not appear in Realme's DeepTest set — an honest "absence of evidence" negative). <strong>UNVERIFIED.</strong></p></div>
+      </div>
+      <p><strong>Context (not a C71 unlock guide):</strong> Unisoc's BootROM flaw <strong>CVE-2022-38694</strong> affects the wider <code>ums9230</code> family (listed as T606/T612/T616/T72xx), and community unlocks via this CVE exist for <em>other</em> UMS9230 phones (e.g. Itel S23 / Lava Yuva 3, T606) using device-specific patched <code>fdl1</code>/<code>splloader</code> files taken from each phone's own official packet, <code>spd_dump</code> work, and real hard-brick risk. For RMX5303 specifically, <strong>no unlock package, FDL1 or step-by-step was verified</strong> in Dec 2026 research — so this site publishes none.</p>
+      <p>GSI note: the phone is Treble-capable with A/B updates; an unofficial device tree reports <code>fastboot boot</code> disabled by the bootloader and a vendor API-33 system side, meaning any future GSI would require an unlocked bootloader and a vendor-API-matched image. Which GSI builds actually boot on RMX5303 is <span class="unverified">Being verified</span>.</p>
+    </div>
+
+    <div class="step-card" id="root-status">
+      <div class="step-header">
+        <div class="step-number">6</div>
+        <div>
+          <div class="step-title">Root &amp; Custom Recovery Status</div>
+          <div class="step-subtitle">Both require an unlocked bootloader — which is not verified yet</div>
+        </div>
+      </div>
+      <ul>
+        <li><strong>Root:</strong> requires the unverified unlock above. When/if a method is verified, root would follow the generic Magisk rules (patch the ramdisk partition from your exact stock firmware — Step 4). See the <a href="rooting.html">Rooting page</a> for Magisk vs KernelSU vs APatch.</li>
+        <li><strong>Custom recovery:</strong> only a <strong>source-only</strong> unofficial device tree exists (OrangeFox/TWRP building, "no prebuilt images", with its own hard-brick warnings). <strong>No prebuilt TWRP/OrangeFox for RMX5303 was verified</strong> — treat recovery as developer-only/source <span class="unverified">Being verified</span>.</li>
+        <li><strong>Android 16 units:</strong> device-owner reports show A16 units exist (Dec 2026); an official A16 roll-out for C71 is <span class="unverified">Unverified</span>. Check your own build number — never flash across builds.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="rom-recovery">
+      <h2 class="section-title"><span class="icon">📦</span> ROM &amp; Recovery — Summary</h2>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Official ROM</strong></td><td>Realme regional support pages (<code>download.c.realme.com/osupdate/…</code>); resolve your exact build/region there. Full firmware format on this platform: Spreadtrum <code>.pac</code> via ResearchDownload / UpgradeDownload.</td></tr>
+          <tr><td><strong>Recovery ROM vs fastboot-style flash</strong></td><td>OTAs apply via local update on a locked phone. Full <code>.pac</code> flashes are the deep-recovery path (ResearchDownload). There is no verified fastboot-unlock path to build on yet.</td></tr>
+          <tr><td><strong>Custom recovery</strong></td><td>Source-only unofficial tree; no prebuilt release verified (Dec 2026). <span class="unverified">Being verified</span></td></tr>
+          <tr><td><strong>Flash tool</strong></td><td>ResearchDownload / UpgradeDownload (Unisoc). <strong>Not</strong> SP Flash Tool, <strong>not</strong> MiFlash.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Universal recovery thinking (soft-brick vs hard-brick, one change at a time): <code>NOTES.md</code> §8–9 and the <a href="index.html#notes">hub notes</a>.</p>
+    </div>
+
+    <div class="card" id="rom-recovery-official">
+      <h2 class="section-title"><span class="icon">📦</span> ROM &amp; Recovery — official downloads</h2>
+      <p>Honest headline first: <strong>Realme publishes no public C71 firmware package listing that could be verified</strong> (checked 2026-12-11). The files below are real files on Realme's own host (HEAD-verified 200), but they were discovered through unofficial firmware blogs — they are labelled that way and must never be presented as “download from Realme's support page”. There is still <strong>no verified unlock tool</strong> for this phone; the header button above stays disabled.</p>
+      <div class="warn-box warning">
+        <span class="icon">ℹ️</span>
+        <div class="content"><p><strong>Unisoc ≠ SP Flash Tool.</strong> This is a Unisoc T7250 phone: the service tool class is <strong>SPD ResearchDownload / UpgradeDownload</strong> with Spreadtrum firmware — SP Flash Tool is MediaTek-only and must not be used here. Record your exact model (<code>RMX5303</code>; sibling <code>RMX5313</code> is a separate model) and full build string in Settings before downloading anything; the two models' packages are not interchangeable. Official day-to-day updating for C71 owners is via Settings → About device → Software update (OTA).</p></div>
+      </div>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Verified link / status</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Official software-update portal</strong></td><td><a href="https://www.realme.com/in/support/software-update" target="_blank" rel="noopener">Realme Software Update (IN)</a> — page VERIFIED 200, but <strong>no C71 package was found listed on the public portal</strong> in this research (the portal is JS-driven, so this absence is itself unverified). Use Settings OTA for normal updates.</td></tr>
+          <tr><td><strong>EDL/full package — RMX5303 C.09</strong></td><td><a href="https://rms01.realme.net/sw/RMX5303export_15_C.09_2025053001493200.zip" target="_blank" rel="noopener">RMX5303export_15_C.09_2025053001493200.zip</a> — 28,267,946,553 bytes (~28 GB). File on Realme's <code>rms01.realme.net</code> host, discovered via the unofficial <code>realmefirmware.com</code> listing — a service-centre EDL package, <strong>not</strong> a phone-installable OTA. Label: “file on realme.net host, found via unofficial listing; service use”.</td></tr>
+          <tr><td><strong>EDL/full package — RMX5313 A.64 (sibling model)</strong></td><td><a href="https://rms01.realme.net/sw/RMX5313export_15_A.64_2025121622093600.zip" target="_blank" rel="noopener">RMX5313export_15_A.64_2025121622093600.zip</a> — 27,290,957,975 bytes. Same honest label as above, and for the <strong>sibling RMX5313 model</strong> — not an RMX5303 file.</td></tr>
+          <tr><td><strong>Custom recovery — official</strong></td><td><strong>None verified.</strong> The official <a href="https://twrp.me/Devices/Realme/" target="_blank" rel="noopener">TWRP Realme list</a> was fetched and contains no C71/RMX5303 (guessed slug 404); no official OrangeFox build was found for RMX5303 (page 404). PBRP status for this model was not tested — <span class="unverified">Unverified</span>, do not assume a build exists.</td></tr>
+          <tr><td><strong>Flash tool</strong></td><td>SPD ResearchDownload / UpgradeDownload class — <strong>no official public download was verified</strong> (third-party mirrors only, none linked here). Send C71 owners to OTA / a service centre rather than publishing an SPD flashing guide built from mirrors.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h3 id="c71-source-repos" style="font-size:1rem;font-weight:700;color:var(--accent);margin:20px 0 8px;">Source repos (context only — no verified RMX5303 unlock)</h3>
+      <ul>
+        <li><a href="https://github.com/FACKER1488/android_device_realme_rmx5303" target="_blank" rel="noopener">FACKER1488/android_device_realme_rmx5303</a> — Apache-2.0 · 0 stars · last push 2026-10-19. The only RMX5303 device tree found: <strong>source-only</strong> (OrangeFox/TWRP building, no prebuilt images; fastboot-boot disabled). Developer material, not a download.</li>
+        <li><a href="https://github.com/TomKing062/CVE-2022-38694_unlock_bootloader" target="_blank" rel="noopener">TomKing062/CVE-2022-38694_unlock_bootloader</a> — 668 stars · last push 2025-06-14. Original Unisoc CVE-2022-38694 exploit repo: <strong>family-level context only</strong> — no RMX5303-specific package was verified, and the brick risk is high. Not a C71 how-to.</li>
+        <li><a href="https://github.com/patrislav1/unisoc-unlock" target="_blank" rel="noopener">patrislav1/unisoc-unlock</a> — 173 stars · last push 2026-07-20. Generic Unisoc (un)lock tooling; per-model support unverified for RMX5303.</li>
+      </ul>
+      <p style="font-size:0.85rem;color:var(--text-muted);">Stars / last-push are a 2026-12-11 snapshot. No repo named <code>UnisocReader</code> and no device tree under the on-device codename <code>RE60B8</code> were found — do not link guesses by those names.</p>
+    </div>
+
+    <div class="card" id="c71-troubleshooting">
+      <h2 class="section-title"><span class="icon">🔧</span> Troubleshooting</h2>
+      <ul>
+        <li><strong><code>adb devices</code> empty / unauthorized:</strong> accept the USB-debugging prompt on the phone; try a data cable and a different USB port.</li>
+        <li><strong>OTA download blocked or wrong file:</strong> re-resolve the package from Realme's support page for your exact build/region — never substitute a sibling model's file; cross-flashing can hard-brick.</li>
+        <li><strong>"I found a C71 unlock video/post":</strong> check whether it actually shows RMX5303 + your build. Generic Unisoc/T606 material for other phones does not apply, and loader files must come from <em>your</em> phone's official packet.</li>
+        <li><strong>Stuck after a bad flash:</strong> stop, note your build/IMEI records, and return to the exact stock <code>.pac</code> for RMX5303 via ResearchDownload/UpgradeDownload. EDL/PAC-programmer territory can require authorised tooling — see <code>NOTES.md</code> §8.</li>
+      </ul>
+    </div>
+  </main>
+  <footer class="site-footer"><p>Educational guides for modifying your own device. Provided as-is — unlocking carries brick, data-loss, and warranty risk. Always follow the guide for your exact model and build.</p><p><a href="index.html">Home</a> · <a href="gt-neo-3.html">Realme GT Neo 3</a> · <a href="realme-c71.html">Realme C71</a> · <a href="xiaomi-poco.html">Xiaomi / POCO (HyperOS)</a> · <a href="rooting.html">Rooting</a> · <a href="hiding-root.html">Hiding Root</a></p><p>Realme Bootloader Guides</p></footer>
+  </div>
+<script>
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.textContent.replace(/<[^>]+>/g, '').trim();
+  const orig = btn.innerHTML;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.classList.remove('copied');
+    }, 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = orig;
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+
+</body>
+</html>

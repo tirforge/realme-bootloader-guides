@@ -559,18 +559,158 @@
       .progress-bar { overflow-x: auto; gap: 4px; }
       .progress-step .label { font-size: 0.6rem; }
     }
+    /* ===== Shared site additions (added in redesign) ===== */
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .skip-link {
+      position: absolute; left: 16px; top: -48px; z-index: 100;
+      background: var(--accent); color: #06121f; font-weight: 700;
+      padding: 10px 18px; border-radius: 0 0 10px 10px; text-decoration: none;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus { top: 0; }
+    .site-nav {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      gap: 6px; padding: 12px 16px; margin: 0 -32px 8px;
+      background: rgba(8, 11, 18, 0.92); backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .site-nav .brand {
+      font-weight: 800; color: var(--text); text-decoration: none;
+      margin-right: 10px; font-size: 0.92rem; letter-spacing: -0.01em;
+    }
+    .site-nav a.nav-link {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem;
+      font-weight: 600; padding: 7px 13px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.06); transition: var(--transition);
+    }
+    .site-nav a.nav-link:hover { color: var(--accent); border-color: var(--accent); }
+    .site-nav a.nav-link[aria-current="page"] {
+      color: #fff; background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      border-color: transparent;
+    }
+    .site-footer {
+      text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      margin-top: 40px; padding: 24px 16px 8px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+    .site-footer a { color: var(--accent); text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* Numbered step-pill navigation */
+    .step-pills {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin: 0 0 40px; padding: 0; list-style: none;
+    }
+    .step-pills a {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 0.82rem; font-weight: 600;
+      padding: 7px 14px 7px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      transition: var(--transition);
+    }
+    .step-pills a:hover { color: var(--accent); border-color: var(--accent); }
+    .step-pills .n {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+      background: rgba(56,189,248,0.15); color: var(--accent);
+      font-size: 0.72rem; font-weight: 800;
+    }
+    .step-pills a:hover .n { background: var(--accent); color: #06121f; }
+
+    /* Spec card on phone pages */
+    .spec-card {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin: 0 0 28px;
+    }
+    .spec-card .spec {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); padding: 16px 18px;
+    }
+    .spec-card .spec .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+    .spec-card .spec .v { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+    .spec-card .spec .d { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    .dl-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
+    .dl-btn.disabled { opacity: 0.45; pointer-events: none; }
+    .unverified {
+      display: inline-block; padding: 2px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700;
+      background: var(--yellow-bg); color: var(--yellow);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    section[id], .step-card[id], .card[id] { scroll-margin-top: 84px; }
+
+    /* Hub guide/explorer cards */
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    a.guide-card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 24px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    a.guide-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .guide-card .phone { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+    .guide-card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+    .guide-card .go { color: var(--accent); font-weight: 700; font-size: 0.88rem; margin-top: 12px; display: block; }
+    .guide-card .meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; display: block; }
+
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 4px; justify-content: center; }
+    .toc a {
+      color: var(--text-secondary); text-decoration: none; font-size: 0.85rem; font-weight: 600;
+      padding: 7px 14px; border-radius: 999px; border: 1px solid var(--card-border);
+      background: var(--surface); transition: var(--transition);
+    }
+    .toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+    .steps-list { list-style: none; margin-left: 0; padding-left: 0; counter-reset: step; }
+    .steps-list li {
+      counter-increment: step; position: relative;
+      background: rgba(255,255,255,0.02); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); padding: 14px 18px 14px 58px; margin-bottom: 10px;
+      font-size: 0.93rem; color: var(--text-secondary);
+    }
+    .steps-list li::before {
+      content: counter(step); position: absolute; left: 14px; top: 14px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.4);
+      color: var(--accent); font-weight: 700; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .steps-list li strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+    .table-wrap { overflow-x: auto; }
+    .card ul, .card ol { color: var(--text-secondary); }
+    .card > ul, .card > ol { margin: 8px 0 8px 22px; }
+    .card li { margin-bottom: 6px; font-size: 0.94rem; }
+    .card p { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 10px; }
+    .card p strong, .card li strong { color: var(--text); }
+
+    @media (max-width: 768px) {
+      .site-nav { margin: 0 -16px 8px; padding: 10px 12px; }
+      .site-nav .brand { width: 100%; text-align: center; margin: 0 0 6px; }
+      .step-pills a { font-size: 0.76rem; padding: 6px 11px 6px 7px; }
+      .steps-list li { padding-left: 52px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      a.guide-card:hover { transform: none; }
+    }
+
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
 
   <div class="container">
 
-  <!-- ==================== NAV ==================== -->
-  <div style="text-align:center;padding-top:32px;margin-bottom:16px;">
-    <strong style="color:var(--text-secondary);font-size:0.9rem;">Realme GT Neo 3 Guide</strong>
-    <span style="color:var(--text-muted);margin:0 10px;">|</span>
-    <a href="realme-c71.html" style="color:var(--accent);text-decoration:none;font-weight:500;font-size:0.9rem;">Realme C71 Guide →</a>
-  </div>
+  <nav class="site-nav" aria-label="Site"><a class="brand" href="index.html">Bootloader Unlock Guides</a><a class="nav-link" href="index.html">Home</a><a class="nav-link" href="gt-neo-3.html" aria-current="page">Realme GT Neo 3 Guide</a><a class="nav-link" href="realme-c71.html">Realme C71 Guide</a><a class="nav-link" href="xiaomi-poco.html">Xiaomi / POCO (HyperOS) Guide</a><a class="nav-link" href="rooting.html">Rooting</a><a class="nav-link" href="hiding-root.html">Hiding Root</a></nav>
 
   <!-- ==================== HEADER ==================== -->
   <header>
@@ -579,29 +719,32 @@
       <span>🔖 RMX3561</span>
       <span>🔹 Indian / Global</span>
       <span>💠 Dimensity 8100</span>
-      <span>🅰️ Codename: lisaa</span>
+      <span>🅰️ ROM codename: lisaa (SourceForge builds — verify on-device)</span>
     </div>
     <h1>Bootloader Unlock Guide</h1>
     <p class="subtitle">ENG Preloader Exploit &middot; Windows &middot; Free &middot; No DeepTest Required</p>
     <div class="dl-group">
       <a class="dl-btn primary" href="https://drive.usercontent.google.com/download?id=1EP65YrCYOGmExwM6Aut9JHEviEcWU5aZ" target="_blank">⬇ Download Unlock Tool (ZIP)</a>
       <a class="dl-btn secondary" href="https://dl.google.com/android/repository/platform-tools-latest-windows.zip" target="_blank">⬇ Platform-Tools (ADB + Fastboot)</a>
+      <a class="dl-btn secondary" href="https://www.realme.com/in/support/software-update" target="_blank" rel="noopener">⬇ Stock ROM / OTA (Realme Support)</a>
+      <a class="dl-btn secondary" href="#rom-recovery-official">⬇ Official ROM &amp; Recovery Downloads</a>
     </div>
   </header>
 
-  <!-- ==================== PROGRESS ==================== -->
-  <div class="progress-bar">
-    <div class="progress-step active"><div class="circle">1</div><div class="label">Prepare</div></div>
-    <div class="progress-step"><div class="circle">2</div><div class="label">Slot Check</div></div>
-    <div class="progress-step"><div class="circle">3</div><div class="label">Drivers</div></div>
-    <div class="progress-step"><div class="circle">4</div><div class="label">Backup</div></div>
-    <div class="progress-step"><div class="circle">5</div><div class="label">Flash ENG</div></div>
-    <div class="progress-step"><div class="circle">6</div><div class="label">Format</div></div>
-    <div class="progress-step"><div class="circle">7</div><div class="label">OEM Unlock</div></div>
-    <div class="progress-step"><div class="circle">8</div><div class="label">Unlock</div></div>
-    <div class="progress-step"><div class="circle">9</div><div class="label">Verify</div></div>
-  </div>
+  <ol class="step-pills" aria-label="Realme GT Neo 3 guide steps">
+    <li><a href="#prepare"><span class="n">1</span>Prepare</a></li>
+    <li><a href="#slot-check"><span class="n">2</span>Slot Check</a></li>
+    <li><a href="#step3"><span class="n">3</span>Drivers</a></li>
+    <li><a href="#step4"><span class="n">4</span>Backup</a></li>
+    <li><a href="#step5"><span class="n">5</span>Flash ENG</a></li>
+    <li><a href="#step6"><span class="n">6</span>Format</a></li>
+    <li><a href="#step7"><span class="n">7</span>OEM Unlock</a></li>
+    <li><a href="#step8"><span class="n">8</span>Unlock</a></li>
+    <li><a href="#step9"><span class="n">9</span>Verify</a></li>
+    <li><a href="#rom-recovery-official"><span class="n">10</span>Official ROMs</a></li>
+  </ol>
 
+  <main id="main">
   <!-- ==================== WARNINGS ROW ==================== -->
   <div class="grid-2">
     <div class="card">
@@ -627,7 +770,7 @@
       </div>
       <div class="warn-box info">
         <span class="icon">📱</span>
-        <div class="content"><p><strong>No TWRP or custom recovery</strong> exists for this device. All custom ROM flashing is done via fastboot.</p></div>
+        <div class="content"><p><strong>No official TWRP (twrp.me) listing is verified</strong> for this device (Dec 2026 research); unofficial/community trees exist. Per this guide, custom ROM flashing is done via fastboot.</p></div>
       </div>
       <div class="warn-box info">
         <span class="icon">💡</span>
@@ -666,7 +809,7 @@
 
   <!-- ==================== PREREQUISITES + SLOT CHECK ==================== -->
   <div class="grid-2">
-    <div class="card">
+    <div class="card" id="prepare">
       <h2 class="section-title"><span class="icon">📋</span> What You Need</h2>
       <div class="grid-2" style="gap:10px;">
         <div style="background:rgba(255,255,255,0.03);border-radius:var(--radius-sm);padding:14px 16px;font-size:0.9rem;">
@@ -689,7 +832,7 @@
         </div>
       </div>
     </div>
-    <div class="card">
+    <div class="card" id="slot-check">
       <h2 class="section-title"><span class="icon">📱</span> Check Active Slot</h2>
       <p style="font-size:0.9rem;color:var(--text-secondary);">Install <strong><a href="https://play.google.com/store/apps/details?id=flar2.devcheck" style="color:var(--accent)">DevCheck</a></strong> from Play Store → Open → <strong>System</strong> → <strong>Active Slot</strong></p>
       <div class="slot-display">
@@ -1040,6 +1183,7 @@
         <div class="step-subtitle">Based on <a href="https://xdaforums.com/t/guideline-root-gt-neo-3-80w-rmx3561-using-magisk.4602213/" style="color:var(--accent)">XDA Root Guide</a></div>
       </div>
     </div>
+    <div class="warn-box info"><span class="icon">💡</span><div class="content"><p><strong>Partition check:</strong> this phone launched with Android 12, so per the AOSP layout rule the ramdisk is expected in <code>boot</code> (no <code>init_boot</code>) even after upgrading to Android 13/14 — unless Realme migrated the layout in your firmware. Community advice on A14 firmware is contradictory, so verify on-device: check whether <code>init_boot.img</code> exists in your exact build's payload, and/or Magisk's <em>Ramdisk: Yes/No</em> field, then patch that image on this phone and flash to the matching partition (<code>fastboot flash boot …</code> or <code>fastboot flash init_boot …</code>). Never flash another person's patched image. See <a href="rooting.html#partitions">Rooting → boot vs init_boot</a>.</p></div></div>
 
     <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:var(--radius-sm);padding:24px 28px;margin-bottom:24px;">
       <h3 style="font-size:1.15rem;font-weight:700;color:var(--accent);margin-bottom:4px;">Step 1: Get boot.img</h3>
@@ -1210,6 +1354,62 @@ fastboot reboot</pre>
 
   </div>
 
+  <!-- ==================== ROM & RECOVERY ==================== -->
+  <div class="card" id="rom-recovery">
+    <h2 class="section-title"><span class="icon">📦</span> ROM &amp; Recovery</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>What to use</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Official OTA / stock ROM</strong></td><td>Realme's regional software-update pages — <a href="https://www.realme.com/in/support/software-update" target="_blank" rel="noopener">realme.com/in/support/software-update</a> (switch <code>/in/</code> for your region) → select device → download package → local update via File Manager/Updater. OTA file domain pattern: <code>download.c.realme.com/osupdate/&lt;BUILD&gt;.ozip</code>. The exact-build OTA links for your version are in the <strong>Stock Firmware OTAs</strong> table above; resolve any other build on the support page (filenames embed <code>RMX3561</code> + region, e.g. EX01). Exact current file URL per build: verify on the support page — do not guess it.</td></tr>
+        <tr><td><strong>Flash tool (MediaTek)</strong></td><td>Full scatter/OFP firmware is normally flashed with <strong>SP Flash Tool</strong> (scatter + DA) — <strong>but</strong> on OPlus MT6895 devices the DA is auth-signed, so stock SP Flash Tool alone commonly fails and the authorised <strong>OPlus Flash Tool / MSM</strong> path (authorised DA/login) is what actually works. Always use the exact-build firmware for your RMX code. Third-party firmware mirrors (romprovider, needrom, givemerom…) are <strong>not official</strong> — label/use them as mirrors only.</td></tr>
+        <tr><td><strong>Custom recovery</strong></td><td><strong>No official TWRP (twrp.me) listing verified</strong> (Dec 2026). Unofficial TWRP trees exist (Android 12-branch); custom ROMs (LineageOS etc., <code>lisaa</code> builds in the table above) are the active development line and all require the unlocked bootloader from this guide. Recheck decryption/Android-version match per build — current (2026) recovery build status is unverified beyond the trees found.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="warn-box danger">
+      <span class="icon">⚠️</span>
+      <div class="content"><p><strong>Don't update or local-install official update packages after unlock</strong> except via the OTA-after-unlock flow below — and <strong>remove <code>preloader_raw.img</code> before flashing any stock ROM or custom ROM ZIP</strong>. Flashing it hardbricks the device and may require the Oplus Auth Tool (paid/service) to unbrick.</p></div>
+    </div>
+  </div>
+
+  <!-- ==================== ROM & RECOVERY — OFFICIAL DOWNLOADS ==================== -->
+  <div class="card" id="rom-recovery-official">
+    <h2 class="section-title"><span class="icon">📦</span> ROM &amp; Recovery — official downloads</h2>
+    <p>Every link below was HEAD-checked on <strong>2026-12-11</strong> and returned HTTP 200 from a Realme host; sizes are quoted exactly as the servers reported them. Realme does not publish Xiaomi-style public fastboot ROMs for this phone — the public official packages are <strong>recovery-installable OTA/rollback ZIPs</strong> and <strong>EDL/full packages</strong> (service flashing). Link full packages only: incremental OTAs are served to the device for one exact previous build and fail by design on any other base.</p>
+    <div class="warn-box warning">
+      <span class="icon">ℹ️</span>
+      <div class="content"><p><strong>Match model + region before downloading.</strong> First record Settings → About phone: model number (<code>RMX3561</code> or <code>RMX3563</code>) and the full version string (e.g. <code>RMX3561_14.0.0.100(SP01EX01)</code>). <code>…_IN.zip</code> (India), <code>…export_…</code> (global/export) and <code>…GDPR_…</code> (EU) are different builds, and <strong>RMX3561 (80W) and RMX3563 (150W) packages are not interchangeable</strong> despite being the “same” phone.</p></div>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Item</th><th>Verified link</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Official software-update portal</strong></td><td><a href="https://www.realme.com/in/support/software-update" target="_blank" rel="noopener">Realme Software Update (IN)</a> — VERIFIED 200; switch <code>/in/</code> for your region (mea-en / eu also verified). Note: the <code>/global/</code> segment returns 404 — do not use it.</td></tr>
+        <tr><td><strong>Rollback OTA — RMX3561 (IN)</strong></td><td><a href="https://download.c.realme.com/flash/Rollbackpack/realme_GT_Neo3/UI4.0/RMX3561_11_C_OTA_1240_all_ws109R_00011011_IN.zip" target="_blank" rel="noopener">RMX3561_11_C_OTA_1240_all_ws109R_00011011_IN.zip</a> — 6,335,916,728 bytes. Listed on <a href="https://c.realme.com/in/post-details/1749738281920143360" target="_blank" rel="noopener">Realme's official UI 5.0 post</a> as the rollback to <code>RMX3561_13.1.0.611(EX01)</code>.</td></tr>
+        <tr><td><strong>Rollback OTA — RMX3563 150W (IN)</strong></td><td><a href="https://download.c.realme.com/flash/Rollbackpack/realme_GT_Neo3_150W/UI4.0/RMX3563_11_C_OTA_1240_all_myivFh_00011011_IN.zip" target="_blank" rel="noopener">RMX3563_11_C_OTA_1240_all_myivFh_00011011_IN.zip</a> — 6,357,918,208 bytes (same official post; rollback to <code>RMX3563_13.1.0.611(EX01)</code>).</td></tr>
+        <tr><td><strong>Rollback OTA — older, RMX3561</strong></td><td><a href="https://download.c.realme.com/flash/Rollbackpack/realme_GT_Neo3/RMX3561_11_A_OTA_0150_all_96e7d9_IN.zip" target="_blank" rel="noopener">RMX3561_11_A_OTA_0150_all_96e7d9_IN.zip</a> — 5,424,279,061 bytes (Android 13→12 era).</td></tr>
+        <tr><td><strong>EDL/full package — RMX3561 C.24</strong></td><td><a href="https://rms01.realme.net/sw/RMX3561export_11_C.24_2023072810450000.zip" target="_blank" rel="noopener">RMX3561export_11_C.24_2023072810450000.zip</a> — 7,726,669,168 bytes. File is on Realme's <code>rms01.realme.net</code> host; it was discovered via the unofficial <code>realmefirmware.com</code> listing, so treat it as a service/EDL package, not a support-page download.</td></tr>
+        <tr><td><strong>EDL/full package — RMX3561 GDPR A.15 (EU)</strong></td><td><a href="https://rms01.realme.net/sw/RMX3561GDPR_11_A.15_2022082501250000.zip" target="_blank" rel="noopener">RMX3561GDPR_11_A.15_2022082501250000.zip</a> — 7,697,774,083 bytes.</td></tr>
+        <tr><td><strong>EDL/full package — RMX3561 export A.15</strong></td><td><a href="https://rms01.realme.net/sw/RMX3561export_11_A.15_2022082923470137.zip" target="_blank" rel="noopener">RMX3561export_11_A.15_2022082923470137.zip</a> — 6,815,258,237 bytes.</td></tr>
+        <tr><td><strong>Custom recovery — official</strong></td><td><strong>None verified.</strong> The official <a href="https://twrp.me/Devices/Realme/" target="_blank" rel="noopener">TWRP Realme list</a> was fetched and contains no GT Neo 3 (guessed slug returns 404); no official OrangeFox/PBRP build was found either (pattern URLs 404). Unofficial TWRP builds exist on XDA/SourceForge — label them unofficial if you ever use them.</td></tr>
+        <tr><td><strong>Flash tool</strong></td><td>RealmeUpdate/OTA via the portal above. The <strong>MSM Download Tool</strong> needed for the EDL packages has <strong>no public official download page</strong> — do not treat MSM mirrors as “official Realme”. See the signed-DA caution in the ROM &amp; Recovery table above.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3 id="gt-source-repos" style="font-size:1rem;font-weight:700;color:var(--accent);margin:20px 0 8px;">Source repos</h3>
+    <ul>
+      <li><a href="https://github.com/bkerler/mtkclient" target="_blank" rel="noopener">bkerler/mtkclient</a> — GPL-3.0 · 1700 stars · last push 2026-11-25. MediaTek BROM flash/repair utility (also linked in Resources below); note the OPlus signed-DA caveat above.</li>
+      <li><a href="https://github.com/topjohnwu/Magisk/releases/latest" target="_blank" rel="noopener">Magisk releases</a> — official Magisk (GPL-3.0 · 64715 stars · last push 2026-12-11).</li>
+      <li><a href="https://github.com/ssut/payload-dumper-go" target="_blank" rel="noopener">ssut/payload-dumper-go</a> — Apache-2.0 · 3672 stars · last push 2026-09-23. Recommended <code>payload.bin</code> dumper for extracting <code>boot</code>/<code>init_boot</code> from an OTA.</li>
+      <li><a href="https://almightygodthor.github.io/gtneo3-docs/" target="_blank" rel="noopener">GT Neo 3 docs (almightygodthor)</a> · repo <a href="https://github.com/almightygodthor/gtneo3-docs" target="_blank" rel="noopener">almightygodthor/gtneo3-docs</a> — no license stated · last push 2025-12-08. This replaces the previous dead gtneo3-docs link (404 under the old account name).</li>
+      <li><a href="https://github.com/almightygodthor/android_device_realme_lisaa" target="_blank" rel="noopener">almightygodthor/android_device_realme_lisaa</a> — <code>lisaa</code> device tree · last push 2026-03-29 (most recently pushed of the <code>lisaa</code> trees found).</li>
+      <li><a href="https://github.com/wanghaobai/android_device_Realme_ossi" target="_blank" rel="noopener">wanghaobai/android_device_Realme_ossi</a> — TWRP tree, linked <strong>only with this warning</strong>: the “ossi” naming likely denotes the OPlus SI platform, not a confirmed GT Neo 3 codename — do not treat it as a safe codename.</li>
+      <li><a href="https://github.com/Thundergod-thor/Gtneo3-bootloader_unlock" target="_blank" rel="noopener">Thundergod-thor/Gtneo3-bootloader_unlock</a> — repo behind the unlock page linked in Resources below. <strong>Keep its risk warnings intact:</strong> the package is hosted off-site and its integrity is unverified; the hard-brick warnings on this page (never flash <code>preloader_raw.img</code>, never relock on non-stock firmware) apply in full.</li>
+    </ul>
+    <p style="font-size:0.85rem;color:var(--text-muted);">Stars / last-push are a 2026-12-11 snapshot and will drift. Penumbra (<code>shomykohai/penumbra</code>) is a generic MTK tool, not a GT-Neo-3-specific unlock — deliberately not presented here as one.</p>
+  </div>
+
   <!-- ==================== NV BACKUP RESTORE ==================== -->
   <div class="card full-width">
     <h2 class="section-title"><span class="icon">💾</span> How to Restore IMEI / NV Data (If Lost)</h2>
@@ -1361,7 +1561,7 @@ imei-restore.bat</pre>
         <table>
           <tbody>
             <tr><td><a href="https://thundergod-thor.github.io/Gtneo3-bootloader_unlock/">Thundergod-thor</a></td></tr>
-            <tr><td><a href="https://ninjahunter1357.github.io/gtneo3-docs/">ninjahunter1357 (detailed docs)</a></td></tr>
+            <tr><td><a href="https://almightygodthor.github.io/gtneo3-docs/">almightygodthor (detailed docs)</a></td></tr>
             <tr><td><a href="https://github.com/bkerler/mtkclient">MTKClient GitHub</a></td></tr>
           </tbody>
         </table>
@@ -1399,6 +1599,8 @@ imei-restore.bat</pre>
       </p>
     </div>
   </div>
+  </main>
+  <footer class="site-footer"><p>Educational guides for modifying your own device. Provided as-is — unlocking carries brick, data-loss, and warranty risk. Always follow the guide for your exact model and build.</p><p><a href="index.html">Home</a> · <a href="gt-neo-3.html">Realme GT Neo 3</a> · <a href="realme-c71.html">Realme C71</a> · <a href="xiaomi-poco.html">Xiaomi / POCO (HyperOS)</a> · <a href="rooting.html">Rooting</a> · <a href="hiding-root.html">Hiding Root</a></p><p>Realme Bootloader Guides</p></footer>
 
 </div>
 
