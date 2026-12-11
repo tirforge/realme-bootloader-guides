@@ -90,6 +90,11 @@ To host anywhere else static (Netlify, Vercel, any web server), copy the
 4. Add a card on the hub page (`index.html` → "Choose Your Phone Guide"),
    a nav tab (`.site-nav` in every page), and a row in the table above.
 
+## Documentation library
+
+- [docs/phones.md](docs/phones.md) — one-page collection of every covered phone (model, codename, chipset, unlock status, root partition) linked to its guide and research section.
+- [docs/research/](docs/research/) — verified Dec 2026 research library behind the guides (phone data, worldwide rooting/integrity status, ROM/recovery links, GitHub sources, HyperOsSniper notes); indexed in [docs/README.md](docs/README.md).
+
 ## Disclaimer
 
 Guides are provided as-is for educational/reference purposes. Unlocking a

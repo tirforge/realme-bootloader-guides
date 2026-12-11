@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bootloader Unlock Guides — How To Unlock Any Phone</title>
+  <meta name="description" content="Universal bootloader-unlock process, a searchable explorer for Realme GT Neo 3, Realme C71 and eight Xiaomi / POCO / Redmi HyperOS phones, plus rooting, hiding-root, ROM and recovery explainers." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
@@ -38,532 +39,29 @@
       line-height: 1.7;
       font-size: 16px;
       -webkit-font-smoothing: antialiased;
+      overflow-wrap: break-word;
     }
-
-    /* Background effects */
     body::before {
       content: '';
       position: fixed;
-      top: -50%;
-      left: -50%;
-      width: 200%;
-      height: 200%;
+      inset: 0;
       background: radial-gradient(ellipse at 20% 50%, rgba(56,189,248,0.03) 0%, transparent 50%),
                   radial-gradient(ellipse at 80% 20%, rgba(167,139,250,0.02) 0%, transparent 50%);
       pointer-events: none;
       z-index: 0;
     }
-
     .container {
       position: relative;
       z-index: 1;
       max-width: 1320px;
       margin: 0 auto;
-      padding: 0 32px;
+      padding: 0 clamp(16px, 4vw, 32px);
     }
 
-    /* Header */
-    header {
-      text-align: center;
-      padding: 60px 0 40px;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      margin-bottom: 48px;
-    }
-    header .badge-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-    }
-    header .badge-row span {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 14px;
-      border-radius: 100px;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.12);
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-    }
-    header h1 {
-      font-size: 3rem;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      background: linear-gradient(135deg, #f1f5f9 0%, #38bdf8 50%, #a78bfa 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 12px;
-      line-height: 1.15;
-    }
-    header .subtitle {
-      font-size: 1.1rem;
-      color: var(--text-secondary);
-      font-weight: 400;
-    }
-    header .dl-group {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 28px;
-    }
-    .dl-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 14px 32px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      text-decoration: none;
-      transition: var(--transition);
-      border: none;
-      cursor: pointer;
-    }
-    .dl-btn.primary {
-      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
-      color: #fff;
-      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
-    }
-    .dl-btn.primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.4);
-    }
-    .dl-btn.secondary {
-      background: rgba(255,255,255,0.06);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,0.1);
-    }
-    .dl-btn.secondary:hover {
-      background: rgba(255,255,255,0.1);
-      transform: translateY(-2px);
-    }
-
-    /* Progress indicator */
-    .progress-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0;
-      margin-bottom: 48px;
-      padding: 0 4px;
-    }
-    .progress-step {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      flex: 1;
-      position: relative;
-    }
-    .progress-step::after {
-      content: '';
-      position: absolute;
-      top: 18px;
-      left: calc(50% + 22px);
-      right: calc(-50% + 22px);
-      height: 2px;
-      background: rgba(255,255,255,0.06);
-    }
-    .progress-step:last-child::after { display: none; }
-    .progress-step .circle {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.85rem;
-      font-weight: 700;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.08);
-      color: var(--text-muted);
-      position: relative;
-      z-index: 1;
-      transition: var(--transition);
-    }
-    .progress-step.active .circle {
-      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
-      border-color: transparent;
-      color: #fff;
-      box-shadow: 0 0 20px rgba(56,189,248,0.3);
-    }
-    .progress-step .label {
-      font-size: 0.7rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      text-align: center;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .progress-step.active .label { color: var(--accent); }
-
-    /* Cards */
-    .card {
-      background: var(--card-bg);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 32px 36px;
-      margin-bottom: 28px;
-      transition: border-color var(--transition), transform var(--transition);
-    }
-    .card:hover {
-      border-color: rgba(56, 189, 248, 0.16);
-    }
-
-    .step-card {
-      background: var(--card-bg);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 32px 36px;
-      margin-bottom: 28px;
-      transition: border-color var(--transition);
-    }
-    .step-card:hover {
-      border-color: rgba(56, 189, 248, 0.16);
-    }
-    .step-card .step-header {
-      display: flex;
-      align-items: flex-start;
-      gap: 18px;
-      margin-bottom: 20px;
-    }
-    .step-card .step-number {
-      flex-shrink: 0;
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      font-weight: 800;
-      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
-      color: #fff;
-    }
-    .step-card .step-title {
-      font-size: 1.3rem;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-    .step-card .step-subtitle {
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-    }
-
-    .step-card h3 {
-      font-size: 1rem;
-      font-weight: 600;
-      margin: 18px 0 8px;
-      color: var(--accent);
-    }
-    .step-card p {
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-    .step-card ol, .step-card ul {
-      padding-left: 22px;
-      margin: 10px 0;
-    }
-    .step-card li {
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      line-height: 1.6;
-    }
-    .step-card li strong { color: var(--text); }
-
-    /* Code blocks */
-    .code-block {
-      position: relative;
-      background: rgba(0,0,0,0.4);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: var(--radius-sm);
-      margin: 12px 0;
-      overflow: hidden;
-    }
-    .code-block .code-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 14px;
-      background: rgba(0,0,0,0.2);
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-    }
-    .code-block .code-header span {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      font-weight: 500;
-    }
-    .copy-btn {
-      background: rgba(255,255,255,0.06);
-      border: none;
-      color: var(--text-muted);
-      padding: 4px 12px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: var(--transition);
-      font-family: inherit;
-    }
-    .copy-btn:hover {
-      background: rgba(255,255,255,0.1);
-      color: var(--text);
-    }
-    .copy-btn.copied {
-      background: var(--green-bg);
-      color: var(--green);
-    }
-    .code-block pre {
-      padding: 16px 20px;
-      overflow-x: auto;
-      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
-      line-height: 1.65;
-      color: #e2e8f0;
-      margin: 0;
-    }
-    .code-block pre .ok { color: var(--green); }
-    .code-block pre .err { color: var(--red); }
-    .code-block pre .hl { color: var(--yellow); }
-    .code-block pre .dim { color: var(--text-muted); }
-
-    .warn-box {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      padding: 16px 20px;
-      border-radius: var(--radius-sm);
-      margin: 14px 0;
-    }
-    .warn-box.danger {
-      background: var(--red-bg);
-      border-left: 4px solid var(--red);
-    }
-    .warn-box.info {
-      background: rgba(56, 189, 248, 0.06);
-      border-left: 4px solid var(--accent);
-    }
-    .warn-box.success {
-      background: var(--green-bg);
-      border-left: 4px solid var(--green);
-    }
-    .warn-box.warning {
-      background: var(--yellow-bg);
-      border-left: 4px solid var(--yellow);
-    }
-    .warn-box .icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
-    .warn-box .content { flex: 1; }
-    .warn-box .content p { font-size: 0.9rem; margin: 0; }
-    .warn-box.danger .content p { color: var(--red); }
-    .warn-box.info .content p { color: var(--accent); }
-    .warn-box.success .content p { color: var(--green); }
-    .warn-box.warning .content p { color: var(--yellow); }
-    .warn-box .content strong { color: inherit; }
-
-    .tag {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-    .tag.green { background: var(--green-bg); color: var(--green); }
-    .tag.red { background: var(--red-bg); color: var(--red); }
-    .tag.yellow { background: var(--yellow-bg); color: var(--yellow); }
-    .tag.blue { background: rgba(56, 189, 248, 0.12); color: var(--accent); }
-    .tag.purple { background: rgba(167, 139, 250, 0.12); color: #a78bfa; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-    }
-    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 24px;
-    }
-    @media (max-width: 1100px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 700px) { .grid-3 { grid-template-columns: 1fr; } }
-
-    .grid-4 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
-      gap: 20px;
-    }
-    @media (max-width: 1100px) { .grid-4 { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
-
-    .full-width { grid-column: 1 / -1; }
-
-    /* Slot display */
-    .slot-display {
-      display: flex;
-      gap: 24px;
-      margin: 16px 0;
-      flex-wrap: wrap;
-    }
-    .slot-card {
-      flex: 1;
-      min-width: 200px;
-      padding: 24px;
-      border-radius: var(--radius-sm);
-      text-align: center;
-      border: 2px solid;
-    }
-    .slot-card.pass {
-      border-color: rgba(74, 222, 128, 0.3);
-      background: rgba(74, 222, 128, 0.04);
-    }
-    .slot-card.fail {
-      border-color: rgba(248, 113, 113, 0.3);
-      background: rgba(248, 113, 113, 0.04);
-    }
-    .slot-card .s-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .slot-card .s-value {
-      font-size: 2rem;
-      font-weight: 900;
-      margin-top: 6px;
-    }
-    .slot-card.pass .s-value { color: var(--green); }
-    .slot-card.fail .s-value { color: var(--red); }
-    .slot-card .s-desc {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    /* Tables */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-      margin: 12px 0;
-    }
-    table thead th {
-      padding: 10px 14px;
-      text-align: left;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    table tbody td {
-      padding: 10px 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.04);
-      color: var(--text-secondary);
-    }
-    table tbody tr:hover td {
-      background: rgba(255,255,255,0.02);
-    }
-    table a { color: var(--accent); text-decoration: none; font-weight: 500; }
-    table a:hover { text-decoration: underline; }
-
-    /* Troubleshooting */
-    .trouble-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-    @media (max-width: 800px) { .trouble-grid { grid-template-columns: 1fr; } }
-    .trouble-item {
-      background: rgba(0,0,0,0.15);
-      border-radius: var(--radius-sm);
-      padding: 20px 24px;
-      border: 1px solid rgba(255,255,255,0.04);
-    }
-    .trouble-item h3 {
-      font-size: 0.95rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--text);
-    }
-    .trouble-item .cause {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-    .trouble-item ul { padding-left: 18px; list-style: none; }
-    .trouble-item ul li {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      margin-bottom: 3px;
-      position: relative;
-      padding-left: 4px;
-    }
-
-    /* Expected outcome box */
-    .outcome {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      padding: 14px 18px;
-      border-radius: var(--radius-sm);
-      background: rgba(56, 189, 248, 0.04);
-      border: 1px solid rgba(56, 189, 248, 0.08);
-      margin: 12px 0;
-    }
-    .outcome .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
-    .outcome .content p {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      margin: 0;
-    }
-    .outcome .content strong { color: var(--accent); }
-
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-      margin: 24px 0;
-    }
-
-    h2.section-title {
-      font-size: 1.4rem;
-      font-weight: 800;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    h2.section-title .icon { font-size: 1.3rem; }
-
-    @media (max-width: 768px) {
-      .container { padding: 0 16px; }
-      header h1 { font-size: 2rem; }
-      .card, .step-card { padding: 20px; }
-      .progress-bar { overflow-x: auto; gap: 4px; }
-      .progress-step .label { font-size: 0.6rem; }
-    }
-
-    /* ===== Shared site additions (added in redesign) ===== */
+    /* ===== Shared site chrome (same variables/patterns as gt-neo-3.html) ===== */
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
     .skip-link {
-      position: absolute; left: 16px; top: -48px; z-index: 100;
+      position: absolute; left: 16px; top: -56px; z-index: 100;
       background: var(--accent); color: #06121f; font-weight: 700;
       padding: 10px 18px; border-radius: 0 0 10px 10px; text-decoration: none;
       transition: top 0.2s ease;
@@ -572,7 +70,7 @@
     .site-nav {
       position: sticky; top: 0; z-index: 50;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-      gap: 6px; padding: 12px 16px; margin: 0 -32px 8px;
+      gap: 6px; padding: 12px 16px; margin: 0 calc(-1 * clamp(16px, 4vw, 32px)) 8px;
       background: rgba(8, 11, 18, 0.92); backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -599,66 +97,64 @@
     .site-footer a { color: var(--accent); text-decoration: none; }
     .site-footer a:hover { text-decoration: underline; }
 
-    /* Numbered step-pill navigation */
-    .step-pills {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      margin: 0 0 40px; padding: 0; list-style: none;
+    /* ===== Hero ===== */
+    header.hero {
+      text-align: center;
+      padding: clamp(40px, 7vw, 64px) 0 36px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 32px;
     }
-    .step-pills a {
+    header.hero .badge-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    header.hero .badge-row span {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 14px; border-radius: 100px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      font-size: 0.78rem; font-weight: 500; color: var(--text-secondary);
+    }
+    header.hero h1 {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-weight: 900; letter-spacing: -0.03em; line-height: 1.12;
+      background: linear-gradient(135deg, #f1f5f9 0%, #38bdf8 50%, #a78bfa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 14px;
+    }
+    header.hero .subtitle {
+      font-size: clamp(1rem, 2.4vw, 1.15rem); color: var(--text-secondary);
+      font-weight: 400; max-width: 52rem; margin: 0 auto;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
+    .dl-btn {
       display: inline-flex; align-items: center; gap: 8px;
-      color: var(--text-secondary); text-decoration: none;
-      font-size: 0.82rem; font-weight: 600;
-      padding: 7px 14px 7px 8px; border-radius: 999px;
-      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
-      transition: var(--transition);
+      padding: 13px 28px; border-radius: 12px; font-weight: 600;
+      font-size: 0.95rem; text-decoration: none; transition: var(--transition);
+      border: none; cursor: pointer; font-family: inherit;
     }
-    .step-pills a:hover { color: var(--accent); border-color: var(--accent); }
-    .step-pills .n {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
-      background: rgba(56,189,248,0.15); color: var(--accent);
-      font-size: 0.72rem; font-weight: 800;
+    .dl-btn.primary {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #fff;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
     }
-    .step-pills a:hover .n { background: var(--accent); color: #06121f; }
-
-    /* Spec card on phone pages */
-    .spec-card {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px; margin: 0 0 28px;
+    .dl-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(56, 189, 248, 0.4); }
+    .dl-btn.secondary {
+      background: rgba(255,255,255,0.06); color: var(--text);
+      border: 1px solid rgba(255,255,255,0.1);
     }
-    .spec-card .spec {
+    .dl-btn.secondary:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+      max-width: 56rem; margin: 32px auto 0; text-align: left;
+    }
+    @media (min-width: 700px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-grid .stat {
       background: var(--card-bg); border: 1px solid var(--card-border);
-      border-radius: var(--radius-sm); padding: 16px 18px;
+      border-radius: var(--radius-sm); padding: 14px 16px;
     }
-    .spec-card .spec .k { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
-    .spec-card .spec .v { font-size: 0.98rem; font-weight: 700; color: var(--text); }
-    .spec-card .spec .d { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
-
-    .dl-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
-    .dl-btn.disabled { opacity: 0.45; pointer-events: none; }
-    .unverified {
-      display: inline-block; padding: 2px 10px; border-radius: 6px;
-      font-size: 0.72rem; font-weight: 700;
-      background: var(--yellow-bg); color: var(--yellow);
-      text-transform: uppercase; letter-spacing: 0.04em;
-    }
-    section[id], .step-card[id], .card[id] { scroll-margin-top: 84px; }
-
-    /* Hub guide/explorer cards */
-    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
-    a.guide-card {
-      display: block; text-decoration: none; color: inherit;
-      background: var(--card-bg); border: 1px solid var(--card-border);
-      border-radius: var(--radius); padding: 24px;
-      transition: border-color var(--transition), transform var(--transition);
-    }
-    a.guide-card:hover { border-color: var(--accent); transform: translateY(-3px); }
-    .guide-card .phone { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; color: var(--text); }
-    .guide-card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
-    .guide-card .go { color: var(--accent); font-weight: 700; font-size: 0.88rem; margin-top: 12px; display: block; }
-    .guide-card .meta { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; display: block; }
-
-    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 4px; justify-content: center; }
+    .stat-grid .stat .v { display: block; font-size: 1.35rem; font-weight: 800; line-height: 1.2; color: var(--text); }
+    .stat-grid .stat .k { display: block; font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 4px; justify-content: center; }
     .toc a {
       color: var(--text-secondary); text-decoration: none; font-size: 0.85rem; font-weight: 600;
       padding: 7px 14px; border-radius: 999px; border: 1px solid var(--card-border);
@@ -666,6 +162,66 @@
     }
     .toc a:hover { color: var(--accent); border-color: var(--accent); }
 
+    /* ===== Cards, boxes, tags ===== */
+    .card {
+      background: var(--card-bg); backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--card-border); border-radius: var(--radius);
+      padding: clamp(20px, 4vw, 32px) clamp(18px, 4vw, 36px);
+      margin-bottom: 28px; transition: border-color var(--transition);
+    }
+    .card:hover { border-color: rgba(56, 189, 248, 0.16); }
+    .card p { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 10px; }
+    .card p strong, .card li strong { color: var(--text); }
+    .card ul, .card ol { color: var(--text-secondary); }
+    .card > ul, .card > ol { margin: 8px 0 8px 22px; }
+    .card li { margin-bottom: 6px; font-size: 0.94rem; }
+    .card h3 { font-size: 1.05rem; font-weight: 700; margin: 0 0 10px; color: var(--text); }
+    h2.section-title {
+      font-size: clamp(1.25rem, 3vw, 1.45rem); font-weight: 800;
+      margin-bottom: 16px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    h2.section-title .icon { font-size: 1.25rem; }
+    section[id], .card[id] { scroll-margin-top: 84px; }
+    .warn-box {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding: 16px 20px; border-radius: var(--radius-sm); margin: 14px 0;
+    }
+    .warn-box.danger { background: var(--red-bg); border-left: 4px solid var(--red); }
+    .warn-box.info { background: rgba(56, 189, 248, 0.06); border-left: 4px solid var(--accent); }
+    .warn-box.success { background: var(--green-bg); border-left: 4px solid var(--green); }
+    .warn-box.warning { background: var(--yellow-bg); border-left: 4px solid var(--yellow); }
+    .warn-box .icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+    .warn-box .content { flex: 1; min-width: 0; }
+    .warn-box .content p { font-size: 0.9rem; margin: 0; }
+    .warn-box.danger .content p { color: var(--red); }
+    .warn-box.info .content p { color: var(--accent); }
+    .warn-box.success .content p { color: var(--green); }
+    .warn-box.warning .content p { color: var(--yellow); }
+    .warn-box .content strong { color: inherit; }
+    .warn-box .content a { color: inherit; font-weight: 700; }
+    .tag {
+      display: inline-block; padding: 2px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700; vertical-align: middle;
+    }
+    .tag.green { background: var(--green-bg); color: var(--green); }
+    .tag.red { background: var(--red-bg); color: var(--red); }
+    .tag.yellow { background: var(--yellow-bg); color: var(--yellow); }
+    .tag.blue { background: rgba(56, 189, 248, 0.12); color: var(--accent); }
+    .tag.purple { background: rgba(167, 139, 250, 0.12); color: #a78bfa; }
+    .unverified {
+      display: inline-block; padding: 2px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700;
+      background: var(--yellow-bg); color: var(--yellow);
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    code {
+      font-family: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      font-size: 0.86em; background: rgba(255,255,255,0.06);
+      padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere;
+    }
+
+    /* ===== Steps ===== */
     .steps-list { list-style: none; margin-left: 0; padding-left: 0; counter-reset: step; }
     .steps-list li {
       counter-increment: step; position: relative;
@@ -682,18 +238,113 @@
     }
     .steps-list li strong { color: var(--text); display: block; margin-bottom: 2px; }
 
-    .table-wrap { overflow-x: auto; }
-    .card ul, .card ol { color: var(--text-secondary); }
-    .card > ul, .card > ol { margin: 8px 0 8px 22px; }
-    .card li { margin-bottom: 6px; font-size: 0.94rem; }
-    .card p { color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 10px; }
-    .card p strong, .card li strong { color: var(--text); }
+    /* ===== Phone explorer ===== */
+    .explorer-controls {
+      display: grid; gap: 14px; margin: 0 0 20px;
+    }
+    @media (min-width: 760px) {
+      .explorer-controls { grid-template-columns: 1fr auto; align-items: end; }
+    }
+    .search-field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .search-field .hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; }
+    .search-field input[type="search"] {
+      width: 100%; padding: 13px 16px; border-radius: 12px;
+      background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text); font: inherit; font-size: 0.95rem;
+    }
+    .search-field input[type="search"]::placeholder { color: var(--text-muted); }
+    .brand-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .brand-chips .chips-label { font-size: 0.82rem; font-weight: 700; color: var(--text); margin-right: 2px; }
+    .chip {
+      padding: 8px 16px; border-radius: 999px; cursor: pointer; font: inherit;
+      font-size: 0.85rem; font-weight: 600;
+      background: rgba(255,255,255,0.04); color: var(--text-secondary);
+      border: 1px solid rgba(255,255,255,0.1); transition: var(--transition);
+    }
+    .chip:hover { color: var(--accent); border-color: var(--accent); }
+    .chip[aria-pressed="true"] {
+      color: #fff; background: linear-gradient(135deg, #38bdf8, #0ea5e9); border-color: transparent;
+    }
+    .result-count { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px; }
+    .phone-grid {
+      display: grid; gap: 16px; margin-bottom: 28px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 640px) { .phone-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1080px) { .phone-grid { grid-template-columns: repeat(3, 1fr); } }
+    .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+    .teaser-grid {
+      display: grid; gap: 16px; grid-template-columns: 1fr; margin-bottom: 28px;
+    }
+    @media (min-width: 820px) { .teaser-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 820px) { .teaser-grid.two { grid-template-columns: repeat(2, 1fr); } }
+    .phone-card, .teaser-card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius); padding: 22px 24px;
+      display: flex; flex-direction: column; gap: 10px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+    .phone-card:hover, .teaser-card:hover { border-color: rgba(56, 189, 248, 0.28); transform: translateY(-2px); }
+    .phone-card[hidden] { display: none; }
+    .phone-card .brand-line, .teaser-card .brand-line {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .phone-card h3, .teaser-card h3 { font-size: 1.12rem; font-weight: 800; line-height: 1.3; margin: 0; }
+    .phone-card h3 a, .teaser-card h3 a { color: var(--text); text-decoration: none; }
+    .phone-card h3 a:hover, .teaser-card h3 a:hover { color: var(--accent); }
+    .phone-card p, .teaser-card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+    .phone-facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 0.86rem; color: var(--text-secondary); }
+    .phone-facts li { margin: 0; }
+    .phone-facts .k { color: var(--text-muted); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 6px; }
+    .phone-card .status-line { font-size: 0.88rem; color: var(--text-secondary); }
+    .phone-card .status-line strong { color: var(--text); }
+    .phone-card .card-footer, .teaser-card .card-footer { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+    .card-link { color: var(--accent); font-weight: 700; font-size: 0.88rem; text-decoration: none; }
+    .card-link:hover { text-decoration: underline; }
+    .secondary-link { color: var(--text-secondary); font-weight: 600; font-size: 0.85rem; text-decoration: none; }
+    .secondary-link:hover { color: var(--accent); text-decoration: underline; }
+    .no-results {
+      border: 1px dashed rgba(255,255,255,0.18); border-radius: var(--radius-sm);
+      padding: 20px; color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 28px;
+    }
+    .no-results[hidden] { display: none; }
+
+    /* ===== Tables ===== */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 12px 0; min-width: 0; }
+    table thead th {
+      padding: 10px 14px; text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: var(--text-muted); font-size: 0.72rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    table tbody td { padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text-secondary); vertical-align: top; }
+    table tbody tr:hover td { background: rgba(255,255,255,0.02); }
+    table a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    table a:hover { text-decoration: underline; }
+
+    /* ===== Notes / FAQ ===== */
+    .notes-grid { display: grid; gap: 20px; grid-template-columns: 1fr; margin-bottom: 28px; }
+    @media (min-width: 860px) { .notes-grid { grid-template-columns: 1fr 1fr; } }
+    .notes-grid .card { margin-bottom: 0; }
+    .faq-list { display: grid; gap: 10px; }
+    details.faq {
+      background: rgba(255,255,255,0.02); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); padding: 0 18px;
+    }
+    details.faq summary {
+      cursor: pointer; font-weight: 700; font-size: 0.96rem; color: var(--text);
+      padding: 14px 0; list-style-position: outside;
+    }
+    details.faq summary:hover { color: var(--accent); }
+    details.faq .faq-body { padding: 0 0 16px; color: var(--text-secondary); font-size: 0.93rem; }
+    details.faq .faq-body p { margin: 0 0 8px; }
+    details.faq .faq-body p:last-child { margin-bottom: 0; }
 
     @media (max-width: 768px) {
-      .site-nav { margin: 0 -16px 8px; padding: 10px 12px; }
-      .site-nav .brand { width: 100%; text-align: center; margin: 0 0 6px; }
-      .step-pills a { font-size: 0.76rem; padding: 6px 11px 6px 7px; }
       .steps-list li { padding-left: 52px; }
+      .site-nav .brand { width: 100%; text-align: center; margin: 0 0 6px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -701,16 +352,16 @@
         animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
-      a.guide-card:hover { transform: none; }
+      .phone-card:hover, .teaser-card:hover, .dl-btn:hover { transform: none; }
     }
-
   </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <div class="container">
   <nav class="site-nav" aria-label="Site"><a class="brand" href="index.html">Bootloader Unlock Guides</a><a class="nav-link" href="index.html" aria-current="page">Home</a><a class="nav-link" href="gt-neo-3.html">Realme GT Neo 3 Guide</a><a class="nav-link" href="realme-c71.html">Realme C71 Guide</a><a class="nav-link" href="xiaomi-poco.html">Xiaomi / POCO (HyperOS) Guide</a><a class="nav-link" href="rooting.html">Rooting</a><a class="nav-link" href="hiding-root.html">Hiding Root</a></nav>
-  <header>
+
+  <header class="hero">
     <div class="badge-row">
       <span>📱 Phone Modding</span>
       <span>🔓 Bootloader Unlock</span>
@@ -718,31 +369,45 @@
     </div>
     <h1>Bootloader Unlock Guides</h1>
     <p class="subtitle">How to unlock the bootloader on Android phones — the universal process explained once, then per-phone guides for the exact steps that differ on your model.</p>
+    <div class="hero-ctas">
+      <a class="dl-btn primary" href="#guides">Browse phones ↓</a>
+      <a class="dl-btn secondary" href="gt-neo-3.html">Start with Realme GT Neo 3 →</a>
+    </div>
+    <div class="stat-grid" role="list" aria-label="Site coverage">
+      <div class="stat" role="listitem"><span class="v">10</span><span class="k">phones in the explorer below</span></div>
+      <div class="stat" role="listitem"><span class="v">2</span><span class="k">brand families — Realme · Xiaomi / POCO / Redmi</span></div>
+      <div class="stat" role="listitem"><span class="v">5</span><span class="k">guide pages (3 phone + rooting + hiding root)</span></div>
+      <div class="stat" role="listitem"><span class="v">Dec 2026</span><span class="k">last updated — research checked 11 Dec 2026</span></div>
+    </div>
     <nav class="toc" aria-label="On this page">
       <a href="#start">Before You Start</a>
-      <a href="#how">How To Do It</a>
-      <a href="#guides">Phone Guides</a>
+      <a href="#how">How Unlocking Works</a>
+      <a href="#guides">Phone Explorer</a>
+      <a href="#rooting-2026">Rooting in 2026</a>
+      <a href="#hiding">Hiding Root</a>
+      <a href="#rom-recovery">ROM &amp; Recovery</a>
+      <a href="#brands">Brand Status</a>
       <a href="#situation">Current Situation</a>
-      <a href="#brands">Brand Notes</a>
       <a href="#notes">Notes For All Phones</a>
       <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#faq">FAQ</a>
     </nav>
   </header>
 
   <main id="main">
-    <div class="warn-box danger">
-      <span class="icon">⚠️</span>
+    <div class="warn-box danger" role="note">
+      <span class="icon" aria-hidden="true">⚠️</span>
       <div class="content"><p><strong>Read this first.</strong> Unlocking a bootloader usually <strong>wipes the phone completely</strong>, may void the warranty, and can brick the device if commands for a different model or firmware are used. Back up everything, use instructions written for your <strong>exact model + build number</strong>, and never mix files between variants.</p></div>
     </div>
 
-    <div class="card">
-      <h2 class="section-title"><span class="icon">🧭</span> What Is a Bootloader Unlock?</h2>
+    <section class="card" aria-labelledby="what-title">
+      <h2 class="section-title" id="what-title"><span class="icon" aria-hidden="true">🧭</span> What Is a Bootloader Unlock?</h2>
       <p>Every Android phone ships with a <strong>locked bootloader</strong>: a small program that only allows the manufacturer's signed software to boot. Unlocking it removes that restriction, which is the required first step before custom ROMs, GSIs, permanent root (Magisk), custom recovery (TWRP and similar), or modified firmware.</p>
       <p>Unlocking itself does not install anything new — the phone still runs its stock system afterwards. It changes the phone's security state permanently until (sometimes) relocked, and most brands detect it forever, even after relocking.</p>
-    </div>
+    </section>
 
-    <div class="card" id="start">
-      <h2 class="section-title"><span class="icon">📋</span> Before You Start — Checklist For Every Phone</h2>
+    <section class="card" id="start" aria-labelledby="start-title">
+      <h2 class="section-title" id="start-title"><span class="icon" aria-hidden="true">📋</span> Before You Start — Checklist For Every Phone</h2>
       <ul>
         <li><strong>Back up everything.</strong> Unlocking triggers a factory reset on almost every phone. Photos, chats, authenticator codes, files — copy them off the device first. Cloud backup alone is not enough for app data and 2FA.</li>
         <li><strong>Know your exact model and build.</strong> <code>Settings → About phone</code>: model number (e.g. RMX3561, not just "Realme GT"), Android version, and build/fingerprint. Guides and firmware are build-specific.</li>
@@ -753,10 +418,10 @@
         <li><strong>Take an IMEI/baseband note.</strong> Write down IMEI 1/2 (<code>*#06#</code>) somewhere off-phone. Restoring baseband/IMEI data is impossible without the originals on some MediaTek devices.</li>
         <li><strong>SIM card:</strong> remove it during flashing on fragile devices if your guide says so; at minimum, make sure mobile signal works before and after.</li>
       </ul>
-    </div>
+    </section>
 
-    <div class="card" id="how">
-      <h2 class="section-title"><span class="icon">🚀</span> How To Do It — The Universal Process</h2>
+    <section class="card" id="how" aria-labelledby="how-title">
+      <h2 class="section-title" id="how-title"><span class="icon" aria-hidden="true">🚀</span> How Unlocking Works — The Universal Process</h2>
       <p>Every brand differs in details, but the overall shape is always the same:</p>
       <ol class="steps-list">
         <li><strong>Identify your exact variant</strong> Model, chipset (MediaTek vs Snapdragon behaves very differently), region, and current build number. Open only the guide written for that combination.</li>
@@ -769,66 +434,258 @@
         <li><strong>Keep your recovery kit</strong> Save the stock firmware, stock boot/init_boot images, and your notes (model, build, slot) in a folder on your PC. Think before relocking: relocking with anything non-stock installed is a hard-brick on many phones.</li>
       </ol>
       <div class="warn-box info">
-        <span class="icon">ℹ️</span>
+        <span class="icon" aria-hidden="true">ℹ️</span>
         <div class="content"><p><strong>Unlock ≠ root.</strong> After unlocking, the phone is simply allowed to run unsigned software — nothing changes on screen by itself. Root (Magisk), custom recovery, and custom ROMs are separate steps done afterwards, each with its own warnings.</p></div>
       </div>
-    </div>
+    </section>
 
-    <div id="guides">
-      <h2 class="section-title"><span class="icon">📱</span> Choose Your Phone Guide</h2>
-      <div class="guide-grid">
-        <a class="guide-card" href="gt-neo-3.html">
-          <div class="phone">Realme GT Neo 3</div>
-          <p>Full unlock guide: how the exploit works, requirements, active-slot check, post-unlock steps, stock OTAs, custom ROMs, IMEI/NV restore, troubleshooting.</p>
-          <span class="meta">RMX3561 · Dimensity 8100 · ENG-preloader method</span>
-          <span class="go">Open the guide →</span>
-        </a>
-        <a class="guide-card" href="realme-c71.html">
-          <div class="phone">Realme C71</div>
-          <p>Current status, verified specs, and the official-firmware path. No verified unlock method for this model yet — the page says so honestly and will be updated when one is verified.</p>
-          <span class="meta">RMX5303 · Unisoc T7250 · unlock details being verified</span>
-          <span class="go">Open the guide →</span>
-        </a>
-        <a class="guide-card" href="xiaomi-poco.html">
-          <div class="phone">Xiaomi / POCO (HyperOS)</div>
-          <p>Official HyperOS unlock: Community quota application, account binding, wait, then Mi Unlock on PC. Covers POCO F6, Xiaomi 13/14, and more.</p>
-          <span class="meta">Global regime · account binding + Mi Unlock tool</span>
-          <span class="go">Open the guide →</span>
-        </a>
-        <a class="guide-card" href="rooting.html">
-          <div class="phone">Rooting</div>
-          <p>Magisk vs KernelSU vs APatch, boot vs init_boot, Play Integrity reality, and the 2026 situation summary.</p>
-          <span class="go">Open the guide →</span>
-        </a>
-        <a class="guide-card" href="hiding-root.html">
-          <div class="phone">Hiding Root</div>
-          <p>DenyList, Shamiko/ZygiskNext and TrickyStore explained honestly — mechanisms, conflict matrix, setup outlines, and what hiding cannot do in 2026.</p>
-          <span class="meta">Dec 2026 · official repos only · no keybox sourcing</span>
-          <span class="go">Open the guide →</span>
-        </a>
+    <!-- ============ PHONE EXPLORER ============ -->
+    <section id="guides" aria-labelledby="guides-title">
+      <h2 class="section-title" id="guides-title"><span class="icon" aria-hidden="true">📱</span> Phone Explorer — Choose Your Phone</h2>
+      <p style="color:var(--text-secondary);font-size:0.95rem;margin-bottom:18px;">All 10 phones covered by this site, with model code, codename, chipset, unlock status and root partition <em>as verified in Dec 2026 research</em>. Anything not verified is flagged inline — nothing here is guessed. Pick your exact model, then open its guide.</p>
+
+      <div class="explorer-controls">
+        <div class="search-field">
+          <label for="phone-search">Search phones</label>
+          <input type="search" id="phone-search" name="phone-search" placeholder="Try “peridot”, “Dimensity 8100”, “RMX3561”, “POCO F6”…" autocomplete="off" aria-describedby="phone-search-hint phone-count" />
+          <p class="hint" id="phone-search-hint">Filters by name, codename, model code and chipset. <span class="unverified">Being verified</span> items are shown on the card itself.</p>
+        </div>
+        <div class="brand-chips" role="group" aria-label="Filter phones by brand">
+          <span class="chips-label" id="brand-filter-label">Brand:</span>
+          <button type="button" class="chip" data-brand-filter="all" aria-pressed="true">All brands</button>
+          <button type="button" class="chip" data-brand-filter="realme" aria-pressed="false">Realme</button>
+          <button type="button" class="chip" data-brand-filter="xiaomi" aria-pressed="false">Xiaomi / POCO / Redmi</button>
+        </div>
       </div>
-    </div>
+      <p class="result-count" id="phone-count" aria-live="polite">Showing 10 of 10 phones</p>
 
-    <div class="card" id="situation">
-      <h2 class="section-title"><span class="icon">🌍</span> The Current Situation (2026)</h2>
-      <p>From the 2026 rooting-world research — the short version. Full detail on the <a href="rooting.html">Rooting page</a>.</p>
-      <ul>
-        <li><strong>Unlocking is diverging by brand, and narrowing.</strong> Pixel, Motorola, Sony, Nothing and global OnePlus still offer a standard fastboot unlock; Samsung's One UI 8 removes it even on international models, ASUS discontinued its tool (post-Jan-2024 phones get none), Xiaomi gates it behind account binding/audit, and most current Oppo/Realme models have no official path.</li>
-        <li><strong>Some consequences cannot be undone.</strong> A Samsung Knox trip is a permanent e-fuse change relocking cannot reset; Sony states DRM keys cannot be restored after unlock; warranty treatment varies by country/manufacturer — never promise "relock = as new".</li>
-        <li><strong>Expect to lose environments, not just root privacy.</strong> Banks, Google Wallet tap-to-pay, WhatsApp login checks and similar apps layer their own checks on top of Play Integrity; Netflix HD (Widevine L1→L3) is a separate DRM downgrade that commonly follows unlocking and may be SD-only afterwards.</li>
-        <li><strong>Play Integrity got hardware-backed in May 2025.</strong> On Android 13+, DEVICE needs hardware proof of locked verified boot and STRONG additionally needs a security patch within a year; BASIC remains available to rooted devices with key attestation. Any spoof relying on leaked keys is revocable by Google at will.</li>
-        <li><strong>Patch the right partition.</strong> Android 13+ GKI devices keep the ramdisk in <code>init_boot</code> (or <code>vendor_boot</code>), not <code>boot</code> — patch the partition that contains the ramdisk, from that model's exact stock firmware.</li>
-        <li><strong>Pick the root tool by kernel, not hype.</strong> Magisk (patched stock image, universal), KernelSU LKM (official line since v3.0; GKI images discontinued upstream), or APatch (stock-kernel patching + KPM) — all three official projects released in 2026, but a given phone may only be servable by one of them (or by a fork/custom kernel).</li>
-        <li><strong>Rooted phones don't take normal OTAs.</strong> Samsung explicitly requires manual <code>AP</code>+<code>HOME_CSC</code> updates once rooted; elsewhere, preserve-root OTA flows are device-specific. Check anti-rollback before any downgrade (Pixel warnings, Xiaomi ARB).</li>
-        <li><strong>Recovery is now mostly per-device.</strong> TWRP's last headline release was 3.7.1 (Feb 2024); OrangeFox/PBRP/ROM-bundled recoveries are maintainer- and device-specific; and EDL unbricking needs a signed, model-matched firehose programmer you may not legitimately have. Verify "official" per device page — never trust the recovery's brand name alone.</li>
-      </ul>
-    </div>
+      <div class="phone-grid" id="phone-grid">
 
-    <div class="card" id="brands">
-      <h2 class="section-title"><span class="icon">🏷️</span> Brand Notes — What Differs By Manufacturer (2026)</h2>
+        <article class="phone-card" data-brand="realme" data-search="realme gt neo 3 rmx3561 rmx3560 rmx3563 rmx3562 dimensity 8100 mt6895 mediatek lisaa ossi eng preloader">
+          <span class="brand-line">Realme</span>
+          <h3><a href="gt-neo-3.html">Realme GT Neo 3</a></h3>
+          <ul class="phone-facts">
+            <li><span class="k">Model</span>RMX3561 (80W) · RMX3560 · 150W: RMX3563 / RMX3562</li>
+            <li><span class="k">Chipset</span>MediaTek Dimensity 8100 (MT6895)</li>
+            <li><span class="k">Codename</span><span class="unverified">Conflict — read on device</span> custom-ROM builds use <code>lisaa</code>; a TWRP tree says <code>ossi</code> (likely OPlus system-image platform). Check <code>ro.product.device</code>.</li>
+            <li><span class="k">Root partition</span><span class="unverified">Unverified per build</span> A12 launch ⇒ expect <code>boot</code>; some A14 advice mentions <code>init_boot</code> — check your payload.</li>
+          </ul>
+          <p class="status-line"><span class="tag yellow">Unofficial method only</span> No working official DeepTest path verified for 2026. Community ENG-preloader exploit (latest Realme UI 5 + active Slot A) — high risk, hard-brick warnings apply.</p>
+          <div class="card-footer"><a class="card-link" href="gt-neo-3.html">Open the GT Neo 3 guide →</a><a class="secondary-link" href="gt-neo-3.html#rom-recovery-official">ROM &amp; recovery</a></div>
+        </article>
+
+        <article class="phone-card" data-brand="realme" data-search="realme c71 rmx5303 unisoc t7250 ums9230e ums9230 re60b8 c73 4g spreadtrum">
+          <span class="brand-line">Realme</span>
+          <h3><a href="realme-c71.html">Realme C71</a></h3>
+          <ul class="phone-facts">
+            <li><span class="k">Model</span>RMX5303 (also sold as Realme C73 4G in some regions)</li>
+            <li><span class="k">Chipset</span>Unisoc T7250 (internal UMS9230E)</li>
+            <li><span class="k">Codename</span><code>RE60B8</code> · board <code>ums9230_dhaka</code></li>
+            <li><span class="k">Root partition</span><span class="unverified">Unverified</span> A15 launch ⇒ expect <code>init_boot</code>; recovery reportedly in <code>vendor_boot</code> — payload is the authority.</li>
+          </ul>
+          <p class="status-line"><span class="tag red">No verified unlock</span> No official method and no RMX5303-specific CVE-2022-38694 package found. Generic Unisoc family membership only — do not publish a how-to from generic material.</p>
+          <div class="card-footer"><a class="card-link" href="realme-c71.html#unlock-status">Open the C71 status page →</a><a class="secondary-link" href="realme-c71.html#rom-recovery-official">ROM &amp; recovery</a></div>
+        </article>
+
+        <article class="phone-card" data-brand="xiaomi" data-search="poco f6 redmi turbo 3 peridot 24069pc21g 24069pc21i snapdragon 8s gen 3 sm8635 qualcomm hyperos">
+          <span class="brand-line">POCO / Xiaomi</span>
+          <h3><a href="xiaomi-poco.html#devices">POCO F6 / Redmi Turbo 3</a></h3>
+          <ul class="phone-facts">
+            <li><span class="k">Model</span>24069PC21G (Global) · 24069PC21I (India) · CN code <span class="unverified">conflicting</span></li>
+            <li><span class="k">Codename</span><code>peridot</code></li>
+            <li><span class="k">Chipset</span>Qualcomm Snapdragon 8s Gen 3 (SM8635)</li>
+            <li><span class="k">Launched</span>Android 14 · HyperOS</li>
+            <li><span class="k">Root partition</span><code>init_boot</code> (A14 launch; verify payload)</li>
+          </ul>
+          <p class="status-line"><span class="tag blue">Official Mi Unlock</span> Global regime: Community quota application → bind account + device → wait → Mi Unlock on PC.</p>
+          <div class="card-footer"><a class="card-link" href="xiaomi-poco.html#devices">Xiaomi / POCO guide →</a><a class="secondary-link" href="xiaomi-poco.html#rom-recovery-official">ROM &amp; recovery</a></div>
+        </article>
+
+        <article class="phone-card" data-brand="xiaomi" data-search="xiaomi 14 houji 23127pn0cg 23127pn0cc snapdragon 8 gen 3 sm8650 qualcomm hyperos">
+          <span class="brand-line">Xiaomi</span>
+          <h3><a href="xiaomi-poco.html#devices">Xiaomi 14</a></h3>
+          <ul class="phone-facts">
+            <li><span class="k">Model</span>23127PN0CG (Global) · 23127PN0CC (China)</li>
+            <li><span class="k">Codename</span><code>houji</code></li>
+            <li><span class="k">Chipset</span>Qualcomm Snapdragon 8 Gen 3 (SM8650-AB)</li>
+            <li><span class="k">Launched</span>Android 14 · HyperOS</li>
+            <li><span class="k">Root partition</span><code>init_boot</code></li>
+          </ul>
+          <p class="status-line"><span class="tag blue">Official Mi Unlock</span> Global (<code>…CG</code>) follows the Global regime; CN (<code>…CC</code>) units follow the stricter China rules.</p>
+          <div class="card-footer"><a class="card-link" href="xiaomi-poco.html#devices">Xiaomi / POCO guide →</a><a class="secondary-link" href="xiaomi-poco.html#rom-recovery-official">ROM &amp; recovery</a></div>
+        </article>
+
+        <article class="phone-card" data-brand="xiaomi" data-search="xiaomi 14 ultra aurora 24030pn60g 24031pn0dc snapdragon 8 gen 3 sm8650 qualcomm hyperos">
+          <span class="brand-line">Xiaomi</span>
+          <h3><a href="xiaomi-poco.html#devices">Xiaomi 14 Ultra</a></h3>
+          <ul class="phone-facts">
+            <li><span class="k">Model</span>24030PN60G (Global) · 24031PN0DC (China)</li>
+            <li><span class="k">Codename</span><code>aurora</code></li>
+            <li><span class="k">Chipset</span>Qualcomm Snapdragon 8 Gen 3 (SM8650-AB)</li>
+            <li><span class="k">Launched</span>Android 14 · HyperOS</li>
+            <li><span class="k">Root partition</span><code>init_boot</code></li>
+          </ul>
+          <p class="status-line"><span class="tag blue">Official Mi Unlock</span> Global (<code>…G</code>) regime; CN (<code>…DC</code>) follows China rules. Recovery version-match is critical.</p>
+          <div class="card-footer"><a class="card-link" href="xiaomi-poco.html#devices">Xiaomi / POCO guide →</a><a class="secondary-link" href="xiaomi-poco.html#rom-recovery-official">ROM &amp; recovery</a></div>
+        </article>
+
+        <article class="phone-card" data-brand="xiaomi" data-search="xiaomi 13 fuxi 2211133g 2211133c snapdragon 8 gen 2 sm8550 qualcomm miui hyperos">
+          <span class="brand-line">Xiaomi</span>
+          <h3><a href="xiaomi-poco.html#devices">Xiaomi 13</a></h3>
+          <ul class="phone-facts">
+            <li><span class="k">Model</span>2211133G (Global) · 2211133C (China)</li>
+            <li><span class="k">Codename</span><code>fuxi</code></li>
+            <li><span class="k">Chipset</span>Qualcomm Snapdragon 8 Gen 2 (SM8550-AB)</li>
+            <li><span class="k">Launched</span>Android 13 · MIUI 14 → HyperOS</li>
+            <li><span class="k">Root partition</span><code>init_boot</code></li>
+          </ul>
+          <p class="status-line"><span class="tag blue">Official Mi Unlock</span> HyperOS permission step (Community quota) + binding + wait, then Mi Unlock. CN <code>…C</code> units: China rules.</p>
+          <div class="card-footer"><a class="card-link" href="xiaomi-poco.html#devices">Xiaomi / POCO guide →</a><a class="secondary-link" href="xiaomi-poco.html#rom-recovery-official">ROM &amp; recovery</a></div>
+        </article>
+
+        <article class="phone-card" data-brand="xiaomi" data-search="poco f5 redmi note 12 turbo marble 23049pcd8g snapdragon 7 plus gen 2 sm7475 qualcomm miui hyperos">
+          <span class="brand-line">POCO / Redmi</span>
+          <h3><a href="xiaomi-poco.html#devices">POCO F5 / Redmi Note 12 Turbo</a></h3>
+          <ul class="phone-facts">
+            <li><span class="k">Model</span>23049PCD8G (Global) · CN string <span class="unverified">unverified</span></li>
+            <li><span class="k">Codename</span><code>marble</code></li>
+            <li><span class="k">Chipset</span>Qualcomm Snapdragon 7+ Gen 2 (SM7475-AB)</li>
+            <li><span class="k">Launched</span>Android 13 · MIUI 14 → HyperOS</li>
+            <li><span class="k">Root partition</span><code>init_boot</code></li>
+          </ul>
+          <p class="status-line"><span class="tag blue">Official Mi Unlock</span> Global regime on HyperOS (Community quota + bind + wait). Unofficial SKKK TWRP / OrangeFox are Android-version-specific.</p>
+          <div class="card-footer"><a class="card-link" href="xiaomi-poco.html#devices">Xiaomi / POCO guide →</a><a class="secondary-link" href="xiaomi-poco.html#rom-recovery-official">ROM &amp; recovery</a></div>
+        </article>
+
+        <article class="phone-card" data-brand="xiaomi" data-search="poco x6 pro redmi k70e duchamp 2311drk48g 2311drk48i 2311drk48c dimensity 8300 ultra mt6897 mediatek hyperos">
+          <span class="brand-line">POCO / Redmi</span>
+          <h3><a href="xiaomi-poco.html#devices">POCO X6 Pro / Redmi K70E</a></h3>
+          <ul class="phone-facts">
+            <li><span class="k">Model</span>2311DRK48G (Global) · …48I (India) · …48C (China)</li>
+            <li><span class="k">Codename</span><code>duchamp</code></li>
+            <li><span class="k">Chipset</span>MediaTek Dimensity 8300 Ultra (MT6897)</li>
+            <li><span class="k">Launched</span>Android 14 · HyperOS</li>
+            <li><span class="k">Root partition</span><code>init_boot</code> (verify payload)</li>
+          </ul>
+          <p class="status-line"><span class="tag blue">Official Mi Unlock</span> Global regime — MediaTek note: still Community quota + Mi Unlock; no EDL/engineering shortcuts as the standard path.</p>
+          <div class="card-footer"><a class="card-link" href="xiaomi-poco.html#devices">Xiaomi / POCO guide →</a><a class="secondary-link" href="xiaomi-poco.html#rom-recovery-official">ROM &amp; recovery</a></div>
+        </article>
+
+        <article class="phone-card" data-brand="xiaomi" data-search="redmi note 13 pro 5g poco x6 garnet 2312dra50g 2312dra50i 2312dra50c 23122pcd1g snapdragon 7s gen 2 sm7435 qualcomm hyperos">
+          <span class="brand-line">Redmi / POCO</span>
+          <h3><a href="xiaomi-poco.html#devices">Redmi Note 13 Pro 5G / POCO X6</a></h3>
+          <ul class="phone-facts">
+            <li><span class="k">Model</span>2312DRA50G / …50I / …50C · POCO X6: 23122PCD1G/I</li>
+            <li><span class="k">Codename</span><code>garnet</code></li>
+            <li><span class="k">Chipset</span>Qualcomm Snapdragon 7s Gen 2 (SM7435-AB)</li>
+            <li><span class="k">Launched</span>Android 13 → HyperOS</li>
+            <li><span class="k">Root partition</span><code>init_boot</code></li>
+          </ul>
+          <p class="status-line"><span class="tag blue">Official Mi Unlock</span> Global regime for <code>…G</code>/<code>…I</code>; China rules for <code>…C</code>.</p>
+          <div class="card-footer"><a class="card-link" href="xiaomi-poco.html#devices">Xiaomi / POCO guide →</a><a class="secondary-link" href="xiaomi-poco.html#rom-recovery-official">ROM &amp; recovery</a></div>
+        </article>
+
+        <article class="phone-card" data-brand="xiaomi" data-search="redmi 12c poco c55 earth aether 22120rn86g 22120rn86h 22127pc95i helio g85 mt6769z mediatek miui hyperos">
+          <span class="brand-line">Redmi / POCO</span>
+          <h3><a href="xiaomi-poco.html#devices">Redmi 12C / POCO C55</a></h3>
+          <ul class="phone-facts">
+            <li><span class="k">Model</span>22120RN86G/H (Global) · 22120RN86C (China) · POCO C55: 22127PC95I</li>
+            <li><span class="k">Codename</span><code>earth</code> (NFC variant <code>aether</code>)</li>
+            <li><span class="k">Chipset</span>MediaTek Helio G85 (MT6769Z)</li>
+            <li><span class="k">Launched</span>Android 12 · MIUI 13 → HyperOS <span class="unverified">exact combo unverified</span></li>
+            <li><span class="k">Root partition</span><code>boot</code> expected (A12 launch) · <span class="unverified">unverified after HyperOS upgrade</span></li>
+          </ul>
+          <p class="status-line"><span class="tag blue">Official Mi Unlock</span> Global regime on HyperOS for <code>…G</code> units; official path only — no EDL shortcuts presented as standard.</p>
+          <div class="card-footer"><a class="card-link" href="xiaomi-poco.html#devices">Xiaomi / POCO guide →</a><a class="secondary-link" href="xiaomi-poco.html#rom-recovery-official">ROM &amp; recovery</a></div>
+        </article>
+
+      </div>
+      <div class="no-results" id="phone-no-results" hidden>
+        <strong style="color:var(--text);">No phones match that search.</strong> Try a codename (e.g. <code>peridot</code>), a model code (e.g. <code>RMX3561</code>), a chipset (e.g. <code>Dimensity</code>, <code>Snapdragon</code>), or clear the brand filter.
+      </div>
+      <p style="color:var(--text-muted);font-size:0.82rem;margin-bottom:28px;">Xiaomi shared rules for all eight phones above: Global unlock = Mi Account (&gt;30 days) → Xiaomi Community quota application → “Add account and device” binding (SIM + mobile data, Wi-Fi off) → typically 72 h wait (server-side waits vary — <span class="unverified">unverified</span>) → Mi Unlock tool on PC. Per-account device limits conflict in sources (1/year vs 3 devices) — <span class="unverified">unverified</span>; the app/maker states yours at apply time. China-region units follow a different, stricter regime.</p>
+    </section>
+
+    <!-- ============ ROOTING TEASER ============ -->
+    <section id="rooting-2026" aria-labelledby="rooting-title">
+      <h2 class="section-title" id="rooting-title"><span class="icon" aria-hidden="true">🌱</span> Rooting in 2026 — Pick by Kernel, Not Hype</h2>
+      <p style="color:var(--text-secondary);font-size:0.95rem;margin-bottom:18px;">Unlocking is step zero. Root itself comes from one of three official projects — all released in 2026 — and a given phone may only be servable by one of them. Full comparison: <a href="rooting.html#compare" style="color:var(--accent);">Rooting page → Magisk vs KernelSU vs APatch</a>.</p>
+      <div class="teaser-grid">
+        <article class="teaser-card">
+          <span class="brand-line">Userspace · patched stock image</span>
+          <h3>Magisk</h3>
+          <p>Patches the stock ramdisk image (<code>boot</code> / <code>init_boot</code>) on-device; stock kernel kept. Latest found Dec 2026: v31.1 stable. The newcomer-friendly default for most stock phones — and the documented route on Samsung (<code>AP</code> tar) where unlockable at all.</p>
+          <div class="card-footer"><a class="card-link" href="rooting.html#compare">Compare all three →</a></div>
+        </article>
+        <article class="teaser-card">
+          <span class="brand-line">Kernel-based · LKM line since v3.0</span>
+          <h3>KernelSU</h3>
+          <p>Loads a module into the stock kernel; official line since v3.0 ships LKM builds (latest found: v3.3.1) — ready-to-flash GKI images were discontinued upstream. KMI / security-patch level must match, or it can bootloop.</p>
+          <div class="card-footer"><a class="card-link" href="rooting.html#compare">Compare all three →</a></div>
+        </article>
+        <article class="teaser-card">
+          <span class="brand-line">Kernel-based · KernelPatch + KPM</span>
+          <h3>APatch</h3>
+          <p>Patches the stock kernel image (KernelPatch), adds APM modules + KPM kernel modules. Latest listed Nov 2026 (11289). For phones whose stock kernel you keep but which lack a KernelSU LKM build.</p>
+          <div class="card-footer"><a class="card-link" href="rooting.html#compare">Compare all three →</a></div>
+        </article>
+      </div>
+      <div class="warn-box warning">
+        <span class="icon" aria-hidden="true">💾</span>
+        <div class="content"><p><strong>Patch the right partition:</strong> Android 13+ GKI devices keep the ramdisk in <code>init_boot</code> (or <code>vendor_boot</code>), not <code>boot</code>. Patch the partition that contains the ramdisk, from your model's <em>exact</em> stock firmware, on the same device — never flash someone else's patched image. See <a href="rooting.html#partitions">boot vs init_boot</a>.</p></div>
+      </div>
+    </section>
+
+    <!-- ============ HIDING ROOT TEASER ============ -->
+    <section id="hiding" aria-labelledby="hiding-title">
+      <h2 class="section-title" id="hiding-title"><span class="icon" aria-hidden="true">🎭</span> Hiding Root — What It Can and Cannot Do</h2>
+      <div class="teaser-grid two">
+        <article class="teaser-card">
+          <span class="brand-line">DenyList · Shamiko / ZygiskNext · TrickyStore</span>
+          <h3><a href="hiding-root.html">Hiding Root, explained honestly</a></h3>
+          <p>The root managers themselves no longer claim to hide root (Magisk: <em>“Magisk no longer handles root hiding”</em>). Hiding is now layered third-party territory: DenyList / umount baselines, the Zygisk spoofing layer (Shamiko, ZygiskNext, ReZygisk), and Play Integrity modules. Official-repo links only — <strong>no keybox sourcing, ever</strong>.</p>
+          <div class="card-footer"><a class="card-link" href="hiding-root.html#mechanisms">Mechanisms →</a><a class="secondary-link" href="hiding-root.html#conflicts">Conflict matrix</a><a class="secondary-link" href="hiding-root.html#integrity">Integrity reality</a></div>
+        </article>
+        <article class="teaser-card">
+          <span class="brand-line">Play Integrity · May 2025 hardware-backed</span>
+          <h3>DEVICE &amp; STRONG need a locked bootloader</h3>
+          <p>On Android 13+, <code>MEETS_DEVICE_INTEGRITY</code> needs hardware proof of locked verified boot and <code>MEETS_STRONG_INTEGRITY</code> additionally a security patch within a year — not honestly obtainable while unlocked. <code>BASIC</code> remains available to rooted devices with key attestation. Any spoof relying on leaked keys is revocable by Google at will.</p>
+          <div class="card-footer"><a class="card-link" href="hiding-root.html#integrity">What modules can / cannot do →</a><a class="secondary-link" href="rooting.html#integrity">Rooting page integrity table</a></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ ROM & RECOVERY STRIP ============ -->
+    <section id="rom-recovery" aria-labelledby="rom-title">
+      <h2 class="section-title" id="rom-title"><span class="icon" aria-hidden="true">📦</span> ROM &amp; Recovery — The Short Version</h2>
+      <p style="color:var(--text-secondary);font-size:0.95rem;margin-bottom:18px;">Four package/tool types cover everything on this site. The golden rules everywhere: <strong>exact model + exact build + exact region</strong>, stock firmware downloaded <em>before</em> you flash, and EDL is not a self-service guarantee (most current Qualcomm devices need a signed, model-matched firehose programmer). Per-phone verified downloads live on each guide page via the links below.</p>
+      <div class="teaser-grid">
+        <article class="teaser-card">
+          <span class="brand-line">.zip · on the phone</span>
+          <h3>Recovery ROM / OTA package</h3>
+          <p>Installed via the built-in updater or stock recovery; a locked bootloader is OK for matching-region builds. Your normal update and sideload-repair path. Full packages only — incrementals fail by design on any other base build.</p>
+          <div class="card-footer"><a class="card-link" href="xiaomi-poco.html#rom-recovery-official">Xiaomi verified examples →</a></div>
+        </article>
+        <article class="teaser-card">
+          <span class="brand-line">.tgz / scatter · from a PC</span>
+          <h3>Fastboot ROM (MiFlash / SP Flash Tool)</h3>
+          <p>Raw partition images flashed from a PC in fastboot mode (Xiaomi: MiFlash). Region suffix must match your model (<code>…MIXM</code> Global / <code>…CNXM</code> China / <code>…EUXM</code> EEA …) — a wrong-region fastboot ROM will flash, and “clean all and lock” on it can hard-brick. MediaTek scatter flashing needs an auth-signed DA on OPlus devices.</p>
+          <div class="card-footer"><a class="card-link" href="gt-neo-3.html#rom-recovery-official">GT Neo 3 official sources →</a></div>
+        </article>
+        <article class="teaser-card">
+          <span class="brand-line">.pac / custom recovery</span>
+          <h3>Unisoc PAC &amp; custom recoveries</h3>
+          <p>Unisoc phones (C71) use full <code>.pac</code> firmware with ResearchDownload / UpgradeDownload — <strong>not</strong> SP Flash Tool (MediaTek-only). Custom recoveries on this site are unofficial/community, per-device and Android-version-specific; no official TWRP listing was verified for the phones above. Recovery may live in <code>vendor_boot</code> on some models.</p>
+          <div class="card-footer"><a class="card-link" href="realme-c71.html#rom-recovery-official">C71 official sources →</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card" id="brands" aria-labelledby="brands-title">
+      <h2 class="section-title" id="brands-title"><span class="icon" aria-hidden="true">🏷️</span> Brand Status — What Differs By Manufacturer (2026)</h2>
       <div class="table-wrap">
       <table>
-        <thead><tr><th>Brand</th><th>Unlock status (2026, condensed)</th></tr></thead>
+        <thead><tr><th scope="col">Brand</th><th scope="col">Unlock status (2026, condensed)</th></tr></thead>
         <tbody>
           <tr><td><strong>Google Pixel</strong></td><td>Standard path: OEM unlocking → <code>fastboot flashing unlock</code>. Keep Google factory images as your recovery kit. Verizon-sold US Pixels ship locked with no official unlock.</td></tr>
           <tr><td><strong>Samsung</strong></td><td>One UI 8 disables bootloader unlocking even on international models (OEM toggle hidden). Pre-One-UI-8 international models that exposed OEM unlocking are the unlockable population. Knox trips permanently.</td></tr>
@@ -843,74 +700,90 @@
       </table>
       </div>
       <p>Brand table is orientation only. It never replaces the guide for your exact model and build. Condensed from the Dec 2026 rooting-world research (§3).</p>
-    </div>
+    </section>
 
-    <div id="notes">
-      <h2 class="section-title"><span class="icon">📝</span> Notes For All Phones</h2>
+    <section class="card" id="situation" aria-labelledby="situation-title">
+      <h2 class="section-title" id="situation-title"><span class="icon" aria-hidden="true">🌍</span> The Current Situation (2026)</h2>
+      <p>From the 2026 rooting-world research (§5) — the short version. Full detail on the <a href="rooting.html" style="color:var(--accent);">Rooting page</a>.</p>
+      <ul>
+        <li><strong>Unlocking is diverging by brand, and narrowing.</strong> Pixel, Motorola, Sony, Nothing and global OnePlus still offer a standard fastboot unlock; Samsung's One UI 8 removes it even on international models, ASUS discontinued its tool (post-Jan-2024 phones get none), Xiaomi gates it behind account binding/audit, and most current Oppo/Realme models have no official path.</li>
+        <li><strong>Some consequences cannot be undone.</strong> A Samsung Knox trip is a permanent e-fuse change relocking cannot reset; Sony states DRM keys cannot be restored after unlock; warranty treatment varies by country/manufacturer — never promise "relock = as new".</li>
+        <li><strong>Expect to lose environments, not just root privacy.</strong> Banks, Google Wallet tap-to-pay, WhatsApp login checks and similar apps layer their own checks on top of Play Integrity; Netflix HD (Widevine L1→L3) is a separate DRM downgrade that commonly follows unlocking and may be SD-only afterwards.</li>
+        <li><strong>Play Integrity got hardware-backed in May 2025.</strong> On Android 13+, DEVICE needs hardware proof of locked verified boot and STRONG additionally needs a security patch within a year; BASIC remains available to rooted devices with key attestation. Any spoof relying on leaked keys is revocable by Google at will.</li>
+        <li><strong>Patch the right partition.</strong> Android 13+ GKI devices keep the ramdisk in <code>init_boot</code> (or <code>vendor_boot</code>), not <code>boot</code> — patch the partition that contains the ramdisk, from that model's exact stock firmware.</li>
+        <li><strong>Pick the root tool by kernel, not hype.</strong> Magisk (patched stock image, universal), KernelSU LKM (official line since v3.0; GKI images discontinued upstream), or APatch (stock-kernel patching + KPM) — all three official projects released in 2026, but a given phone may only be servable by one of them (or by a fork/custom kernel).</li>
+        <li><strong>Rooted phones don't take normal OTAs.</strong> Samsung explicitly requires manual <code>AP</code>+<code>HOME_CSC</code> updates once rooted; elsewhere, preserve-root OTA flows are device-specific. Check anti-rollback before any downgrade (Pixel warnings, Xiaomi ARB).</li>
+        <li><strong>Recovery is now mostly per-device.</strong> TWRP's last headline release was 3.7.1 (Feb 2024); OrangeFox/PBRP/ROM-bundled recoveries are maintainer- and device-specific; and EDL unbricking needs a signed, model-matched firehose programmer you may not legitimately have. Verify "official" per device page — never trust the recovery's brand name alone.</li>
+      </ul>
+    </section>
 
-      <div class="card">
-        <h3>Data, warranty &amp; security</h3>
-        <ul>
-          <li><strong>The wipe is guaranteed.</strong> Plan for a full factory reset at unlock time — internal storage included. The phone you set up afterwards is a new phone.</li>
-          <li><strong>Warranty:</strong> policies vary by country and brand, but assume unlocking is detected and may void software-related coverage. Hardware defects are often still covered — check local rules.</li>
-          <li><strong>Knox / TrustZone fuses (Samsung Exynos, some others):</strong> certain counters trip permanently the moment you flash unsigned software. There is no undo.</li>
-          <li><strong>Widevine DRM:</strong> some phones drop from L1 to L3 after unlocking — HD/4K in Netflix/Disney+/Prime may disappear even after relocking on some models.</li>
-          <li><strong>Banking &amp; payments:</strong> unlocked/rooted phones fail Play Integrity checks; banking apps and Google Pay/Wallet commonly refuse to run. Plan around this before unlocking a daily-driver phone.</li>
-        </ul>
-      </div>
+    <section id="notes" aria-labelledby="notes-title">
+      <h2 class="section-title" id="notes-title"><span class="icon" aria-hidden="true">📝</span> Notes For All Phones</h2>
+      <div class="notes-grid">
+        <div class="card">
+          <h3>Data, warranty &amp; security</h3>
+          <ul>
+            <li><strong>The wipe is guaranteed.</strong> Plan for a full factory reset at unlock time — internal storage included. The phone you set up afterwards is a new phone.</li>
+            <li><strong>Warranty:</strong> policies vary by country and brand, but assume unlocking is detected and may void software-related coverage. Hardware defects are often still covered — check local rules.</li>
+            <li><strong>Knox / TrustZone fuses (Samsung Exynos, some others):</strong> certain counters trip permanently the moment you flash unsigned software. There is no undo.</li>
+            <li><strong>Widevine DRM:</strong> some phones drop from L1 to L3 after unlocking — HD/4K in Netflix/Disney+/Prime may disappear even after relocking on some models.</li>
+            <li><strong>Banking &amp; payments:</strong> unlocked/rooted phones fail Play Integrity checks; banking apps and Google Pay/Wallet commonly refuse to run. Plan around this before unlocking a daily-driver phone.</li>
+          </ul>
+        </div>
 
-      <div class="card">
-        <h3>Battery, cable &amp; PC basics</h3>
-        <ul>
-          <li>Charge to <strong>80%+</strong>, keep the phone cool, and do not start a flash on a phone that shuts down at low battery.</li>
-          <li>Use a <strong>data cable</strong> you trust, plugged directly into the PC (avoid cheap hubs). If <code>fastboot devices</code> shows nothing, change cable/port before blaming commands.</li>
-          <li>On Windows, install the <strong>brand's official USB drivers</strong>; a phone that enumerates as "unknown device" will never talk fastboot properly.</li>
-          <li>Close PC sleep/screensaver interference: disable USB selective suspend issues by using a rear motherboard port on desktops.</li>
-        </ul>
-      </div>
+        <div class="card">
+          <h3>Battery, cable &amp; PC basics</h3>
+          <ul>
+            <li>Charge to <strong>80%+</strong>, keep the phone cool, and do not start a flash on a phone that shuts down at low battery.</li>
+            <li>Use a <strong>data cable</strong> you trust, plugged directly into the PC (avoid cheap hubs). If <code>fastboot devices</code> shows nothing, change cable/port before blaming commands.</li>
+            <li>On Windows, install the <strong>brand's official USB drivers</strong>; a phone that enumerates as "unknown device" will never talk fastboot properly.</li>
+            <li>Close PC sleep/screensaver interference: disable USB selective suspend issues by using a rear motherboard port on desktops.</li>
+          </ul>
+        </div>
 
-      <div class="card">
-        <h3>Software, slots &amp; updates</h3>
-        <ul>
-          <li><strong>A/B slots:</strong> most modern phones have two system slots (A/B) for seamless updates. Flashing to the wrong/inactive slot — or changing slot mid-way — is a common soft-brick. Your guide's slot-check step is mandatory, not optional.</li>
-          <li><strong>Stock OTA after unlocking:</strong> official updates usually still install, but can overwrite/replace modified boot images and break root. Many phones also reject OTAs once the bootloader state changed. Take a backup before every OTA.</li>
-          <li><strong>Exact-build firmware only.</strong> Android version, security patch, and region (IN/CN/GLOBAL/EU) all matter. A firmware for a sibling model can hard-brick a phone.</li>
-          <li><strong>Keep stock images.</strong> Extract and save pristine <code>boot</code>/<code>init_boot</code>/<code>vbmeta</code> (and full stock firmware) before modifying anything. They are your way back.</li>
-          <li><strong>Android 13+:</strong> patched images go to <code>init_boot</code>, not <code>boot</code>, for Magisk on many devices. Flashing a boot_patch to the wrong partition does nothing good.</li>
-        </ul>
-      </div>
+        <div class="card">
+          <h3>Software, slots &amp; updates</h3>
+          <ul>
+            <li><strong>A/B slots:</strong> most modern phones have two system slots (A/B) for seamless updates. Flashing to the wrong/inactive slot — or changing slot mid-way — is a common soft-brick. Your guide's slot-check step is mandatory, not optional.</li>
+            <li><strong>Stock OTA after unlocking:</strong> official updates usually still install, but can overwrite/replace modified boot images and break root. Many phones also reject OTAs once the bootloader state changed. Take a backup before every OTA.</li>
+            <li><strong>Exact-build firmware only.</strong> Android version, security patch, and region (IN/CN/GLOBAL/EU) all matter. A firmware for a sibling model can hard-brick a phone.</li>
+            <li><strong>Keep stock images.</strong> Extract and save pristine <code>boot</code>/<code>init_boot</code>/<code>vbmeta</code> (and full stock firmware) before modifying anything. They are your way back.</li>
+            <li><strong>Android 13+:</strong> patched images go to <code>init_boot</code>, not <code>boot</code>, for Magisk on many devices. Flashing a boot_patch to the wrong partition does nothing good.</li>
+          </ul>
+        </div>
 
-      <div class="card">
-        <h3>Relocking — the dangerous button</h3>
-        <div class="warn-box danger">
-          <span class="icon">⛔</span>
-          <div class="content"><p><strong>Never relock a bootloader unless the phone is 100% stock</strong> — same firmware it shipped with (or the exact current stock build), stock recovery, no modifications, and verified by your per-phone guide. Relocking a modified system is one of the most reliable ways to permanently brick a phone. When in doubt, stay unlocked.</p></div>
+        <div class="card">
+          <h3>Relocking — the dangerous button</h3>
+          <div class="warn-box danger">
+            <span class="icon" aria-hidden="true">⛔</span>
+            <div class="content"><p><strong>Never relock a bootloader unless the phone is 100% stock</strong> — same firmware it shipped with (or the exact current stock build), stock recovery, no modifications, and verified by your per-phone guide. Relocking a modified system is one of the most reliable ways to permanently brick a phone. When in doubt, stay unlocked.</p></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>IMEI, baseband &amp; connectivity</h3>
+          <ul>
+            <li>After any major flash, verify: <code>*#06#</code> shows both IMEIs, signal appears, and <strong>baseband version is not "unknown"</strong>. "Unknown baseband" = modem/NVRAM damage — stop and follow your model's restore path.</li>
+            <li>MediaTek devices store calibration in NVRAM. Guides for such phones include NVRAM backup/restore steps — do not skip them.</li>
+            <li>If connectivity dies after flashing, do not keep flashing random fixes. Return to the exact stock firmware first, then diagnose.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Keeping yourself recoverable</h3>
+          <ul>
+            <li>Keep a written record: model, build, slot used, what you flashed, and dates. Future-you (and anyone helping you) needs it.</li>
+            <li>Download official recovery tools for your brand before you need them (fastboot ROMs, MSM Download Tool, SP Flash Tool setups, Odin, MiFlash — whatever your model uses).</li>
+            <li>One change at a time. Unlock → boot → verify → next step. Stacking unlock + recovery + root + ROM in one evening is how recoverable mistakes become unrecoverable ones.</li>
+            <li>A soft-brick (stuck logo/fastboot loop) is usually fixable with stock firmware. A hard-brick (no sign of life, no fastboot) may need authorised-service tools — prevention is worth more than any rescue guide.</li>
+          </ul>
+          <p>Long-form version: <code>NOTES.md</code> in the repository (all-phones notes, §1–10).</p>
         </div>
       </div>
+    </section>
 
-      <div class="card">
-        <h3>IMEI, baseband &amp; connectivity</h3>
-        <ul>
-          <li>After any major flash, verify: <code>*#06#</code> shows both IMEIs, signal appears, and <strong>baseband version is not "unknown"</strong>. "Unknown baseband" = modem/NVRAM damage — stop and follow your model's restore path.</li>
-          <li>MediaTek devices store calibration in NVRAM. Guides for such phones include NVRAM backup/restore steps — do not skip them.</li>
-          <li>If connectivity dies after flashing, do not keep flashing random fixes. Return to the exact stock firmware first, then diagnose.</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h3>Keeping yourself recoverable</h3>
-        <ul>
-          <li>Keep a written record: model, build, slot used, what you flashed, and dates. Future-you (and anyone helping you) needs it.</li>
-          <li>Download official recovery tools for your brand before you need them (fastboot ROMs, MSM Download Tool, SP Flash Tool setups, Odin, MiFlash — whatever your model uses).</li>
-          <li>One change at a time. Unlock → boot → verify → next step. Stacking unlock + recovery + root + ROM in one evening is how recoverable mistakes become unrecoverable ones.</li>
-          <li>A soft-brick (stuck logo/fastboot loop) is usually fixable with stock firmware. A hard-brick (no sign of life, no fastboot) may need authorised-service tools — prevention is worth more than any rescue guide.</li>
-        </ul>
-        <p>Long-form version: <code>NOTES.md</code> in the repository (all-phones notes, §1–10).</p>
-      </div>
-    </div>
-
-    <div class="card" id="troubleshooting">
-      <h2 class="section-title"><span class="icon">🔧</span> Troubleshooting — Universal Fixes</h2>
+    <section class="card" id="troubleshooting" aria-labelledby="troubleshooting-title">
+      <h2 class="section-title" id="troubleshooting-title"><span class="icon" aria-hidden="true">🔧</span> Troubleshooting — Universal Fixes</h2>
       <ul>
         <li><strong><code>fastboot devices</code> is empty:</strong> wrong cable (charge-only), missing drivers, phone not actually in fastboot mode, or a flaky USB port. Fix the connection first.</li>
         <li><strong><code>adb devices</code> shows "unauthorized":</strong> unlock the phone and accept the USB-debugging prompt on screen.</li>
@@ -919,42 +792,101 @@
         <li><strong>Phone reboot-loops after OTA:</strong> the update replaced a modified boot image or landed on the other slot. Boot to fastboot, check active slot, restore stock images for your exact build.</li>
         <li><strong>No signal / unknown baseband:</strong> stop flashing. Note IMEI from your pre-work backup, then follow the restore section of your model's guide.</li>
       </ul>
-    </div>
+    </section>
+
+    <section class="card" id="faq" aria-labelledby="faq-title">
+      <h2 class="section-title" id="faq-title"><span class="icon" aria-hidden="true">❓</span> Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq">
+          <summary>Will unlocking wipe my phone?</summary>
+          <div class="faq-body"><p>Yes — plan for a complete factory reset, internal storage included, on almost every phone. Copy photos, chats, files and authenticator/2FA codes off the device first; cloud backup alone is not enough for app data. See the <a href="#start">Before You Start checklist</a>.</p></div>
+        </details>
+        <details class="faq">
+          <summary>Does unlocking void my warranty?</summary>
+          <div class="faq-body"><p>Policies vary by country and brand, but assume unlocking is detected (most brands record it permanently) and may void software-related coverage; hardware defects are often still covered — check local rules. Some consequences are irreversible regardless: a Samsung Knox trip is a permanent e-fuse change, and Sony states DRM keys cannot be restored after unlock. Never promise yourself “relock = as new”.</p></div>
+        </details>
+        <details class="faq">
+          <summary>Is relocking safe?</summary>
+          <div class="faq-body"><p>Only on a phone that is <strong>100% stock</strong> — exact stock firmware for your build, stock recovery, no modifications, verified by your per-phone guide. Relocking a modified system is one of the most reliable ways to permanently brick a phone. When in doubt, stay unlocked.</p></div>
+        </details>
+        <details class="faq">
+          <summary>Will I still get OTA updates?</summary>
+          <div class="faq-body"><p>Not normally, once rooted. Official updates can overwrite modified boot images and break root, and many phones reject OTAs once the bootloader state has changed — back up before every OTA and expect a device-specific preserve-root flow if you want to keep root. Samsung explicitly requires manual <code>AP</code> + <code>HOME_CSC</code> updates once rooted. Always check anti-rollback before any downgrade.</p></div>
+        </details>
+        <details class="faq">
+          <summary>Will banking apps and Google Wallet still work?</summary>
+          <div class="faq-body"><p>Expect them not to. Banks, Google Wallet tap-to-pay and similar apps layer their own checks on top of Play Integrity, and on Android 13+ the DEVICE/STRONG verdicts need hardware proof of a locked bootloader. Netflix HD is separate: unlocking commonly downgrades Widevine L1→L3 (SD-only afterwards). See <a href="hiding-root.html#integrity">Hiding Root → Integrity</a> for what hiding can and cannot fix.</p></div>
+        </details>
+        <details class="faq">
+          <summary>Is unlocking the same as rooting?</summary>
+          <div class="faq-body"><p>No. Unlocking only allows unsigned software to boot — nothing changes on screen and the phone still runs stock. Root (Magisk / KernelSU / APatch), custom recovery and custom ROMs are separate steps afterwards, each with its own warnings and guides. Do them one at a time: unlock → boot → verify → next step.</p></div>
+        </details>
+      </div>
+    </section>
 
     <div class="warn-box success">
-      <span class="icon">✅</span>
+      <span class="icon" aria-hidden="true">✅</span>
       <div class="content"><p><strong>The rule that prevents most bricks:</strong> exact model + exact build + exact guide + stock firmware already on your PC <em>before</em> you type the first command. Everything else is details.</p></div>
     </div>
   </main>
   <footer class="site-footer"><p>Educational guides for modifying your own device. Provided as-is — unlocking carries brick, data-loss, and warranty risk. Always follow the guide for your exact model and build.</p><p><a href="index.html">Home</a> · <a href="gt-neo-3.html">Realme GT Neo 3</a> · <a href="realme-c71.html">Realme C71</a> · <a href="xiaomi-poco.html">Xiaomi / POCO (HyperOS)</a> · <a href="rooting.html">Rooting</a> · <a href="hiding-root.html">Hiding Root</a></p><p>Realme Bootloader Guides</p></footer>
   </div>
 <script>
-function copyCode(btn) {
-  const pre = btn.closest('.code-block').querySelector('pre');
-  const text = pre.textContent.replace(/<[^>]+>/g, '').trim();
-  const orig = btn.innerHTML;
-  navigator.clipboard.writeText(text).then(() => {
-    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-    btn.classList.add('copied');
-    setTimeout(() => {
-      btn.innerHTML = orig;
-      btn.classList.remove('copied');
-    }, 2000);
-  }).catch(() => {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-    btn.classList.add('copied');
-    setTimeout(() => {
-      btn.innerHTML = orig;
-      btn.classList.remove('copied');
-    }, 2000);
+(function () {
+  var searchInput = document.getElementById('phone-search');
+  var countEl = document.getElementById('phone-count');
+  var noResultsEl = document.getElementById('phone-no-results');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.phone-card'));
+  var chips = Array.prototype.slice.call(document.querySelectorAll('[data-brand-filter]'));
+  var activeBrand = 'all';
+
+  function normalize(text) {
+    return (text || '').toLowerCase().trim();
+  }
+
+  function applyFilter() {
+    var query = normalize(searchInput ? searchInput.value : '');
+    var tokens = query ? query.split(/\s+/) : [];
+    var visible = 0;
+
+    cards.forEach(function (card) {
+      var brand = card.getAttribute('data-brand') || '';
+      var haystack = normalize(card.getAttribute('data-search') || card.textContent);
+      var matchesBrand = activeBrand === 'all' || brand === activeBrand;
+      var matchesQuery = tokens.every(function (token) {
+        return haystack.indexOf(token) !== -1;
+      });
+
+      var show = matchesBrand && matchesQuery;
+      card.hidden = !show;
+      if (show) { visible += 1; }
+    });
+
+    if (countEl) {
+      countEl.textContent = 'Showing ' + visible + ' of ' + cards.length + ' phones';
+    }
+    if (noResultsEl) {
+      noResultsEl.hidden = visible !== 0;
+    }
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', applyFilter);
+    searchInput.addEventListener('search', applyFilter);
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      activeBrand = chip.getAttribute('data-brand-filter') || 'all';
+      chips.forEach(function (other) {
+        other.setAttribute('aria-pressed', other === chip ? 'true' : 'false');
+      });
+      applyFilter();
+    });
   });
-}
+
+  applyFilter();
+})();
 </script>
 
 </body>
