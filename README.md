@@ -4,7 +4,6 @@ Step-by-step bootloader unlock guides for Realme phones, published as a
 single-file static site — no build step, no framework, just HTML.
 
 **Live site:** https://tirforge.github.io/realme-bootloader-guides/
-(formerly repo `gt3` — the name `gt3` came from the GT Neo 3 guide below)
 
 > ⚠️ Bootloader unlocking can void your warranty, wipe your data, and brick
 > your device if done wrong. Both guides start with a big warnings section —
@@ -69,8 +68,7 @@ python3 -m http.server 8000
 
 ## Hosting (GitHub Pages)
 
-This repo is public and Pages is enabled (legacy deploy, `main` branch,
-root folder), so pushing to `main` publishes automatically:
+This repo is public and Pages is enabled (`master` branch, root folder), so pushing to `master` publishes automatically:
 
 - https://tirforge.github.io/realme-bootloader-guides/ — GT Neo 3 guide
 - https://tirforge.github.io/realme-bootloader-guides/realme-c71.html — C71 guide
